@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- MIT License. Copyright (c) 2026 the authors. See the LICENSE file. -->
+<!-- CC0 1.0 Universal: dedicated to the public domain. See the LICENSE file. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -15,62 +15,62 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-app
 </head>
 <body>
 <style>
-header{padding:16px 20px 8px;max-width:1100px;margin:0 auto}
-h1{font-size:20px;margin:0 0 4px}
-header p{margin:0;color:var(--quiet);font-size:14px}
+html,body{height:100%;overflow:hidden}
+body{display:flex;flex-direction:column;padding:10px 14px;gap:8px}
+header{flex:none}
+h1{font-size:17px;margin:0}
+header p{margin:2px 0 0;color:var(--quiet);font-size:12.5px;line-height:1.35}
+#stage{position:relative;flex:1 1 auto;min-height:160px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#cfe3f5}
+#stage canvas{display:block;width:100%;height:100%}
+#badge{position:absolute;left:12px;top:12px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.88);color:#1c2430;font-weight:600;font-size:13px}
+#controls{flex:none;display:flex;flex-direction:column;gap:8px}
+#panel{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.card h2{font-size:11.5px;margin:0 0 6px;color:var(--quiet);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+#windRow{display:flex;align-items:center;gap:12px}
+#windRow h2{margin:0}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 12px;cursor:pointer;margin:0 6px 4px 0}
+#windRow button{margin:0}
+button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:600}
+input[type=range]{width:100%;margin:2px 0 0}
+.bar{height:10px;border-radius:6px;background:var(--line);overflow:hidden;margin:3px 0 6px}
+.bar>i{display:block;height:100%;width:0;background:var(--accent)}
+.row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--quiet)}
+.row b{color:var(--ink)}
+@media (max-width:640px){#panel{grid-template-columns:1fr}}
 </style>
 <header>
 <h1>Sheet-metal turbine: the rotor is the flywheel battery</h1>
-<p>Two semicircular halves tilt to catch wind. With no wind they lie flat, a "pizza slicer without teeth", and the rotor coasts. Drag to orbit, scroll to zoom. Illustrative model, not calculated physics. A counterweight box sits behind the nacelle. MIT licensed. The two-blade rotor is a simplified model; the real design will differ.</p>
+<p>Two halves tilt to catch wind and lie flat with no wind, a "pizza slicer without teeth", so the rotor coasts. Drag to orbit, scroll to zoom. Simplified two-blade model with a counterweight box, for illustration only; the real design will differ. Not calculated physics. CC0, public domain.</p>
 </header>
-<style>
-#stage{position:relative;max-width:1100px;margin:8px auto 0;height:min(60vh,540px);min-height:340px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#cfe3f5}
-#stage canvas{display:block;width:100%;height:100%}
-#badge{position:absolute;left:12px;top:12px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.88);color:#1c2430;font-weight:600;font-size:13px}
-</style>
 <div id="stage"><div id="badge" role="status">Wind mode: generating</div></div>
-<style>
-#panel{max-width:1100px;margin:12px auto 24px;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.card h2{font-size:13px;margin:0 0 8px;color:var(--quiet);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
-button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;margin:0 6px 6px 0}
-button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:600}
-input[type=range]{width:100%}
-.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 8px}
-.bar>i{display:block;height:100%;width:0;background:var(--accent)}
-.row{display:flex;justify-content:space-between;font-size:13px;color:var(--quiet)}
-.row b{color:var(--ink)}
-.note{font-size:12.5px;color:var(--quiet);margin:6px 0 0}
-</style>
-<div id="panel">
-  <div class="card">
+<div id="controls">
+  <div class="card" id="windRow">
     <h2>Wind</h2>
     <button id="windOn" aria-pressed="true">Wind on</button>
     <button id="windOff" aria-pressed="false">Wind off</button>
-    <p class="note">Switch the wind off and watch how long the rotor keeps spinning.</p>
   </div>
-  <div class="card">
-    <h2>Blade tilt</h2>
-    <button id="auto" aria-pressed="true">Auto</button>
-    <button id="manual" aria-pressed="false">Manual</button>
-    <label for="tilt" class="row"><span>Tilt from flat</span><b id="tiltTxt">0°</b></label>
-    <input id="tilt" type="range" min="0" max="60" value="35" disabled>
-    <p class="note">Auto tilts in wind and goes flat when it stops. Try Manual with tilt left high after the wind stops: speed drops fast.</p>
-  </div>
-  <div class="card">
-    <h2>Camera</h2>
-    <button id="vAngle" aria-pressed="true">3/4 view</button>
-    <button id="vFront" aria-pressed="false">Front view</button>
-    <button id="vSide" aria-pressed="false">Side view</button>
-    <p class="note">Flat: a full circle from the front, a thin edge from the side. Tilted: narrower from the front, fatter from the side.</p>
-  </div>
-  <div class="card">
-    <h2>Rotor as battery</h2>
-    <div class="row"><span>Rotor speed</span><b id="spdTxt">0%</b></div>
-    <div class="bar"><i id="spdBar"></i></div>
-    <div class="row"><span>Stored energy (speed squared)</span><b id="enTxt">0%</b></div>
-    <div class="bar"><i id="enBar" style="background:var(--good)"></i></div>
-    <p class="note">Hold time depends on air friction, which Phase 1 modeling will measure.</p>
+  <div id="panel">
+    <div class="card">
+      <h2>Blade tilt</h2>
+      <button id="auto" aria-pressed="true">Auto</button>
+      <button id="manual" aria-pressed="false">Manual</button>
+      <label for="tilt" class="row"><span>Tilt from flat</span><b id="tiltTxt">0°</b></label>
+      <input id="tilt" type="range" min="0" max="60" value="35" disabled>
+    </div>
+    <div class="card">
+      <h2>Camera</h2>
+      <button id="vAngle" aria-pressed="true">3/4 view</button>
+      <button id="vFront" aria-pressed="false">Front view</button>
+      <button id="vSide" aria-pressed="false">Side view</button>
+    </div>
+    <div class="card">
+      <h2>Rotor as battery</h2>
+      <div class="row"><span>Rotor speed</span><b id="spdTxt">0%</b></div>
+      <div class="bar"><i id="spdBar"></i></div>
+      <div class="row"><span>Stored energy (speed squared)</span><b id="enTxt">0%</b></div>
+      <div class="bar"><i id="enBar" style="background:var(--good)"></i></div>
+    </div>
   </div>
 </div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -191,7 +191,7 @@ input[type=range]{width:100%}
   }
   requestAnimationFrame(frame);
   function onResize(){camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight)}
-  window.addEventListener('resize',onResize);
+  window.addEventListener('resize',onResize);if(window.ResizeObserver)new ResizeObserver(onResize).observe(stage);
 })();
 </script>
 </body>
