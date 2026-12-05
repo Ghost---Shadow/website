@@ -3,6 +3,11 @@ import MemePng from './meme.png';
 import WindPng from './wind.png';
 import FrontPng from './front.png';
 import SidePng from './side.png';
+import Fig1Svg from './figure-1-tilt-flat.svg';
+import Fig2Svg from './figure-2-coasting.svg';
+import SteelSvg from './chart-steel-use.svg';
+import WindPotSvg from './chart-wind-potential.svg';
+import NoiseSvg from './chart-noise.svg';
 
 # Sheet-Metal Wind Turbine with the Rotor as the Flywheel Battery
 
@@ -52,6 +57,10 @@ The rotor is one disk made of two semicircular sheet-metal halves, each with var
 5. **Same shaft.** The generator draws from one shaft in both modes.
 6. **Storage mode, the pizza-slicer position (to be tested).** With no wind, the halves turn flat, so the disk moves edge-first through the air like a pizza slicer without teeth, and the rotor coasts on its momentum.
 
+<p align="center"><img src={Fig1Svg} alt="Concept sketch: tilted blades look narrower from the front and fatter from the side; flat blades are a full circle from the front and a thin edge from the side" width="100%" /></p>
+
+*Figure 1 · concept sketch, illustrative*
+
 <p align="center"><img src={WindPng} alt="3D model in wind: the two halves tilted, wind streaks passing through" width="80%" /></p>
 
 *Wind mode: the halves tilt and the rotor speeds up.*
@@ -74,6 +83,10 @@ The claim to test is that a flat rotor loses speed slowly in still air and a til
 - **Discharge side (no wind).** The only loss is the rotor pushing air as it spins. A flat disk presents the least area to that air; a tilted blade pushes it back hard.
 - **Scope.** Skin friction on the disk faces exists in both modes, so it cancels out as a design difference. It is a minor cost while wind supplies energy and the whole bill once the wind stops.
 - **Claim to test.** Flat position, slow loss; tilted position, fast loss. A perfectly thin disk would have no pressure drag, but real sheet has thickness and skin friction.
+
+<p align="center"><img src={Fig2Svg} alt="Rotor speed over time: it rises while the wind blows, then flat blades lose speed slowly and tilted blades lose it fast" width="100%" /></p>
+
+*Figure 2 · concept sketch, illustrative*
 
 Exact loss figures come later from simulation and prototypes. This document states a hypothesis.
 
@@ -106,14 +119,9 @@ Air friction in battery mode is the main threat, so it is modeled first.
 
 India already makes and uses the input this design needs: finished steel consumption reached 164.36 Mt in FY26 (April 2025 to March 2026, provisional), and [crude steel output was 170.15 Mt against 220.4 Mt of capacity](https://steel.gov.in/sites/default/files/2026-07/An%20Overview%20of%20Steel%20Sector%20for%20the%20month%20of%20June%2C%202026.pdf).
 
-<Table striped highlightOnHover withBorder withColumnBorders>
-  <thead>
-    <tr><th>Finished steel use, Mt</th><th>FY21</th><th>FY22</th><th>FY23</th><th>FY24</th><th>FY25</th><th>FY26</th></tr>
-  </thead>
-  <tbody>
-    <tr><td>Ministry of Steel, June 2026 overview (FY26 provisional)</td><td>94.9</td><td>105.75</td><td>119.89</td><td>136.29</td><td>152.13</td><td>164.36</td></tr>
-  </tbody>
-</Table>
+<p align="center"><img src={SteelSvg} alt="Bar chart of India finished steel consumption, FY21 94.9 Mt rising to FY26 164.36 Mt" width="100%" /></p>
+
+*Ministry of Steel, June 2026 overview · FY26 provisional*
 
 The weaker link is forming equipment. In FY26 machine-tool production was ₹17,387 cr against consumption of ₹36,419 cr, and imports of ₹21,628 cr cover about 59% of use ([IMTMA, via Business Standard](https://www.business-standard.com/s/2gAppNb)). Phase 1 should price the forming and hydroforming tools a rotor like this needs.
 
@@ -125,7 +133,11 @@ The hypothesis is that a domestically formed rotor with built-in storage suits p
 - **Desert.** A Power Grid study assessed [315.7 GW of solar and wind potential](https://eparlib.nic.in/bitstream/123456789/679861/1/3277.pdf) in the Thar, the Rann of Kutch, Ladakh and Lahul-Spiti. [TERI puts Rajasthan and Gujarat at the top of onshore wind potential](https://www.teriin.org/press-release/teri-reassessment-estimates-indias-onshore-wind-potential-1210-gw-150-m-and-2934-gw).
 - **Why storage in the rotor helps.** Remote grids tolerate gusts and lulls poorly. A rotor that holds energy smooths short gaps without a separate battery, but only for seconds to minutes unless modeling shows otherwise.
 
-Installed wind capacity in India was 59.2 GW at 30 September 2026 (TERI reassessment, November 2026). These potentials show where wind exists; they do not show that this rotor design can serve those sites. Both desert sand and offshore salt are named as erosion and coating risks above.
+<p align="center"><img src={WindPotSvg} alt="Bar chart: installed wind in India 59.2 GW against TERI potentials of 220 GW offshore, 247.6 GW in Gujarat and 268.9 GW in Rajasthan" width="100%" /></p>
+
+*TERI reassessment, Nov 2026 · installed capacity at 30 Sep 2026*
+
+These potentials show where wind exists; they do not show that this rotor design can serve those sites. Both desert sand and offshore salt are named as erosion and coating risks above.
 
 ## Noise in a busy city
 
@@ -134,6 +146,10 @@ A large turbine is quieter at 300 m than Indian traffic is at the curb, so a cit
 - **Turbine.** [GE puts a large turbine at 43 dB at 300 m and 38 dB at 500 m](https://www.ge.com/reports/how-loud-is-a-wind-turbine); the [US Department of Energy gives 35 to 45 dB at 300 m](https://windexchange.energy.gov/projects/sound).
 - **Indian limits.** [CPCB rules cap residential areas at 55 dB by day and 45 at night, commercial areas at 65 and 55, and industrial areas at 75 and 70](https://dpcc.delhi.gov.in/dpcc/noise-standards).
 - **Measured traffic.** [Delhi's ITO junction reaches 106 dB during peaks of honking](https://www.cseindia.org/cse-surveys-noise-pollution-in-delhi--3172), and a [study of Indian cities](https://pmc.ncbi.nlm.nih.gov/articles/PMC3968587) found the highest night average, 71.18 dB, at traffic intersections.
+
+<p align="center"><img src={NoiseSvg} alt="Bar chart of noise levels in dB: wind turbine at 500 m and 300 m against Indian zone limits and measured city traffic" width="100%" /></p>
+
+*GE; DPCC (CPCB Noise Rules 2000); CSE; US DOE · mixed averages and one peak*
 
 Two cautions apply. A turbine standing at a junction is far closer than 300 m, so its level there would be much higher than the figures above; moving closer raises it by roughly 6 dB for each halving of distance, an unverified rule of thumb. This design also drops the noise limit on tip speed, and turbine noise rises with tip speed. Phase 1 should model noise at 20 to 50 m, and check flicker, shadow and safety separately, since those are not covered by decibel limits.
 
