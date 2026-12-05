@@ -2,6 +2,12 @@ import React from 'react';
 
 export const blogRegistry = [
   {
+    slug: 'sheet-metal-flywheel-turbine',
+    title: 'Sheet-Metal Wind Turbine with the Rotor as the Flywheel Battery',
+    component: React.lazy(() => import('../../blog/sheet-metal-flywheel-turbine/index.mdx')),
+    date: '05 Dec 2026',
+  },
+  {
     slug: 'causal-consistency-training',
     title: 'Causal-Consistency Training: An Untested Idea and the Related Research',
     component: React.lazy(() => import('../../blog/causal-consistency-training/index.mdx')),

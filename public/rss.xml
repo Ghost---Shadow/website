@@ -5,9 +5,16 @@
     <link>https://ad-absurdum.me</link>
     <description>So many ideas so little time</description>
     <language>en-us</language>
-    <lastBuildDate>Mon, 23 Nov 2026 16:30:07 +0530</lastBuildDate>
+    <lastBuildDate>Sat, 05 Dec 2026 22:38:12 +0530</lastBuildDate>
     <ttl>1440</ttl>
     <atom:link href="https://ad-absurdum.me/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Sheet-Metal Wind Turbine with the Rotor as the Flywheel Battery</title>
+      <link>https://ad-absurdum.me/blog/sheet-metal-flywheel-turbine</link>
+      <guid>https://ad-absurdum.me/blog/sheet-metal-flywheel-turbine</guid>
+      <pubDate>Sat, 05 Dec 2026 00:00:00 +0530</pubDate>
+      <description>A wind turbine whose spinning sheet-metal rotor is also its own flywheel battery: a hypothesis to test, with a 3D model you can play with.</description>
+    </item>
     <item>
       <title>Causal-Consistency Training: An Untested Idea and the Related Research</title>
       <link>https://ad-absurdum.me/blog/causal-consistency-training</link>

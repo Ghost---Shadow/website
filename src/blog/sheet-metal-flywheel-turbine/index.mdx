@@ -1,0 +1,217 @@
+import { Table } from '@mantine/core';
+import MemePng from './meme.png';
+import WindPng from './wind.png';
+import FrontPng from './front.png';
+import SidePng from './side.png';
+
+# Sheet-Metal Wind Turbine with the Rotor as the Flywheel Battery
+
+<date>5 Dec 2026</date>
+
+A wind turbine whose spinning sheet-metal rotor is also its own flywheel battery: a hypothesis to test, with a 3D model you can play with.
+
+<iframe
+  src="/blog/sheet-metal-flywheel-turbine/model.html"
+  width="100%"
+  height="900"
+  style={{ border: '1px solid #cfd6d2', borderRadius: 12, marginTop: '1rem' }}
+  title="Interactive 3D model of the sheet-metal wind turbine"
+></iframe>
+
+*Try it: switch the wind off and watch the halves go flat while the rotor coasts. The speed behavior is illustrative, not calculated physics. The two-blade rotor and the counterweight box are a simplified model for illustration; the real design will differ.*
+
+<h2 id="summary">Summary</h2>
+
+This project explores a frontier technology: a wind turbine whose rotor is a formed sheet-metal disk that also works as its own flywheel battery. Its performance is not yet proven.
+
+In wind, the two semicircular blades tilt to catch it and the rotor speeds up. With no wind, the blades turn flat into the pizza-slicer position (a pizza slicer without teeth), so the rotor moves edge-first through the air and keeps spinning on its momentum. The generator then draws on that spin.
+
+The first phase is a modeling study with an explicit go/no-go decision before any hardware is built. The deciding number is hold time: how long the rotor keeps useful energy after the wind stops.
+
+<p align="center"><img src={MemePng} alt="Meme: This is a hypothesis to test, not a proven design / Frontier technology" width="50%" /></p>
+
+**Slides:** the [slide deck as a PDF](/blog/sheet-metal-flywheel-turbine/slides.pdf) walks through the idea in 19 slides.
+
+## Background
+
+Steel blades, rotor energy and India's fabrication base each already have support in the literature.
+
+- **Steel and sheet-metal blades.** Fraunhofer reports that steel blades are [over 90% recyclable and cost less than plastic ones](https://www.fraunhofer.de/en/press/research-news/2015/may/Generating-eco-friendly-power-with-metal-rotor-blades.html), and its team forms blade shape with internal high-pressure hydroforming.
+- **Rotor energy.** Variable-speed turbines already hold ["hidden" kinetic energy](https://repository.tudelft.nl/file/File_8c8e6559-b4a2-4e51-a341-ece04b9fde01) in their spinning blades, which research uses to support the grid frequency.
+- **Earlier objections.** Weight, shape accuracy, noise, fatigue and corrosion were framed around composite-style designs. Some may not apply to a design made for sheet metal from the start, and noise matters less in deserts and offshore.
+- **India.** Finished steel consumption rose from 94.9 Mt in FY21 to about 164 Mt in FY26 ([Ministry of Steel](https://steel.gov.in/sites/default/files/2026-07/An%20Overview%20of%20Steel%20Sector%20for%20the%20month%20of%20June%2C%202026.pdf), provisional). Machine-tool imports still cover about 59% of consumption ([IMTMA, via Business Standard](https://www.business-standard.com/s/2gAppNb)). A fabrication base is growing alongside both.
+
+## Concept
+
+The rotor is one disk made of two semicircular sheet-metal halves, each with variable tilt, and the same spinning mass is both turbine and battery.
+
+1. **Disk.** Two semicircular halves form one disk, built from formed, pre-galvanized steel sheet.
+2. **Tilt.** Each half tilts about a vertical axis. Seen from the front the disk narrows as it tilts; seen from the side it fattens.
+3. **Wind mode.** Tilted halves catch the wind, the rotor gains speed and the generator draws power.
+4. **Mass as storage.** Stored energy scales with mass times tip speed squared. The same mass that carries the aerodynamic load holds the energy, so there is no transmission between turbine and battery.
+5. **Same shaft.** The generator draws from one shaft in both modes.
+6. **Storage mode, the pizza-slicer position (to be tested).** With no wind, the halves turn flat, so the disk moves edge-first through the air like a pizza slicer without teeth, and the rotor coasts on its momentum.
+
+<p align="center"><img src={WindPng} alt="3D model in wind: the two halves tilted, wind streaks passing through" width="80%" /></p>
+
+*Wind mode: the halves tilt and the rotor speeds up.*
+
+<p align="center"><img src={FrontPng} alt="3D model front view with the blades flat: a full circle" width="80%" /></p>
+
+*No wind, front view: the halves lie flat, so the rotor reads as a full circle.*
+
+<p align="center"><img src={SidePng} alt="3D model side view with the blades flat: a thin edge in front of the tower" width="80%" /></p>
+
+*No wind, side view: the flat disk is a thin edge. The rotor sits ahead of the tower so tilting blades clear it, and a counterweight box behind the nacelle balances it.*
+
+The flat position is not feathering. In turbine language, feathering turns the blade edge into the oncoming wind and brakes a spinning rotor. The flat position aligns the blade with the air it actually meets, which is what minimizes drag.
+
+## Loss accounting
+
+The claim to test is that a flat rotor loses speed slowly in still air and a tilted rotor loses it fast.
+
+- **Charge side (wind).** Air friction is whatever a standard turbine already has. The rotor gains momentum.
+- **Discharge side (no wind).** The only loss is the rotor pushing air as it spins. A flat disk presents the least area to that air; a tilted blade pushes it back hard.
+- **Scope.** Skin friction on the disk faces exists in both modes, so it cancels out as a design difference. It is a minor cost while wind supplies energy and the whole bill once the wind stops.
+- **Claim to test.** Flat position, slow loss; tilted position, fast loss. A perfectly thin disk would have no pressure drag, but real sheet has thickness and skin friction.
+
+Exact loss figures come later from simulation and prototypes. This document states a hypothesis.
+
+## Key hypotheses
+
+Four hypotheses decide whether the project moves from modeling to hardware.
+
+- **H1.** A sheet-metal rotor disk can store a useful amount of energy at acceptable aerodynamic efficiency.
+- **H2.** Dropping the noise limit and moving mass toward the outer edge raises storage enough to matter. Phase 1 sets the threshold for "enough".
+- **H3.** Sheet-metal construction from pre-galvanized or coated sheet is cheaper and faster to build than composite blades.
+- **H4.** Scheduled panel replacement is economical once crane and access costs are included.
+
+## Technical risks and open questions
+
+Air friction in battery mode is the main threat, so it is modeled first.
+
+- **Hold time (windage).** A spinning disk in open air still loses energy to skin friction on its two faces, which is why conventional flywheels sit in evacuated housings. Friction loss grows with the cube of speed while stored energy grows with the square, and torque rises steeply with radius: early experiments found roughly the fifth to sixth power of diameter ([patent text citing them](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12129868)). A rough scaling check, unverified, suggests a solid disk at turbine size could lose megawatts at normal tip speeds. Options to test: a heavy rim with open spokes in place of a solid disk, and lower speeds.
+- **Small storage.** Rotor energy may stay in the seconds-to-minutes range. If so, the value is smoothing and grid inertia, not hours of storage.
+- **Pizza-slicer position and wind.** The flat position faces the wind as a disk unless the rotor is yawed edge-on, which adds thrust and yaw-system questions. Feathering is not an alternative: [turbines use it to brake](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7488155) a spinning rotor.
+- **Gyroscopic loads** when a heavy spinning rotor yaws into the wind.
+- **Stopping and containment.** Long braking time and a large amount of stored energy in a failure.
+- **Fatigue.** Heavy blades see a load reversal every revolution, and welds, rivets and bends are crack starters. Needs fatigue testing and a defined retirement life.
+- **Erosion at high tip speed** from sand in deserts and from rain or salt spray offshore.
+- **Coatings.** Welds, bends and cut edges damage the zinc layer. Hot-dip baths limit part size, so pre-galvanized coil with touch-ups is the likely route. Sand wears zinc in deserts; offshore, zinc is commonly combined with paint.
+- **Floating offshore.** A heavy rotor high up raises the center of gravity.
+- **Wide speed range.** The generator and power electronics must handle it.
+- **Owner economics.** Crane and downtime costs fall on the operator, not the blade maker.
+
+## India's sheet-metal base
+
+India already makes and uses the input this design needs: finished steel consumption reached 164.36 Mt in FY26 (April 2025 to March 2026, provisional), and [crude steel output was 170.15 Mt against 220.4 Mt of capacity](https://steel.gov.in/sites/default/files/2026-07/An%20Overview%20of%20Steel%20Sector%20for%20the%20month%20of%20June%2C%202026.pdf).
+
+<Table striped highlightOnHover withBorder withColumnBorders>
+  <thead>
+    <tr><th>Finished steel use, Mt</th><th>FY21</th><th>FY22</th><th>FY23</th><th>FY24</th><th>FY25</th><th>FY26</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Ministry of Steel, June 2026 overview (FY26 provisional)</td><td>94.9</td><td>105.75</td><td>119.89</td><td>136.29</td><td>152.13</td><td>164.36</td></tr>
+  </tbody>
+</Table>
+
+The weaker link is forming equipment. In FY26 machine-tool production was ₹17,387 cr against consumption of ₹36,419 cr, and imports of ₹21,628 cr cover about 59% of use ([IMTMA, via Business Standard](https://www.business-standard.com/s/2gAppNb)). Phase 1 should price the forming and hydroforming tools a rotor like this needs.
+
+## Electrifying coasts and deserts
+
+The hypothesis is that a domestically formed rotor with built-in storage suits places where the grid is weak and sites are empty: coasts and deserts.
+
+- **Coast.** India has about [7,600 km of coastline](https://mnre.gov.in/en/off-shore-wind/). The OECD cites technical offshore potential of [174 GW within 200 km of the coast](https://www.oecd.org/en/publications/clean-energy-finance-and-investment-roadmap-of-india_21b6e411-en/full-report/component-7.html), with more than 65 GW in Gujarat and Tamil Nadu alone.
+- **Desert.** A Power Grid study assessed [315.7 GW of solar and wind potential](https://eparlib.nic.in/bitstream/123456789/679861/1/3277.pdf) in the Thar, the Rann of Kutch, Ladakh and Lahul-Spiti. [TERI puts Rajasthan and Gujarat at the top of onshore wind potential](https://www.teriin.org/press-release/teri-reassessment-estimates-indias-onshore-wind-potential-1210-gw-150-m-and-2934-gw).
+- **Why storage in the rotor helps.** Remote grids tolerate gusts and lulls poorly. A rotor that holds energy smooths short gaps without a separate battery, but only for seconds to minutes unless modeling shows otherwise.
+
+Installed wind capacity in India was 59.2 GW at 30 September 2026 (TERI reassessment, November 2026). These potentials show where wind exists; they do not show that this rotor design can serve those sites. Both desert sand and offshore salt are named as erosion and coating risks above.
+
+## Noise in a busy city
+
+A large turbine is quieter at 300 m than Indian traffic is at the curb, so a city siting is not ruled out by noise alone.
+
+- **Turbine.** [GE puts a large turbine at 43 dB at 300 m and 38 dB at 500 m](https://www.ge.com/reports/how-loud-is-a-wind-turbine); the [US Department of Energy gives 35 to 45 dB at 300 m](https://windexchange.energy.gov/projects/sound).
+- **Indian limits.** [CPCB rules cap residential areas at 55 dB by day and 45 at night, commercial areas at 65 and 55, and industrial areas at 75 and 70](https://dpcc.delhi.gov.in/dpcc/noise-standards).
+- **Measured traffic.** [Delhi's ITO junction reaches 106 dB during peaks of honking](https://www.cseindia.org/cse-surveys-noise-pollution-in-delhi--3172), and a [study of Indian cities](https://pmc.ncbi.nlm.nih.gov/articles/PMC3968587) found the highest night average, 71.18 dB, at traffic intersections.
+
+Two cautions apply. A turbine standing at a junction is far closer than 300 m, so its level there would be much higher than the figures above; moving closer raises it by roughly 6 dB for each halving of distance, an unverified rule of thumb. This design also drops the noise limit on tip speed, and turbine noise rises with tip speed. Phase 1 should model noise at 20 to 50 m, and check flicker, shadow and safety separately, since those are not covered by decibel limits.
+
+## Prior art and IP
+
+The broad idea has heavy prior art, so any novelty would lie only in the specific combination: a sheet-metal rotor whose blades go flat for low-drag coasting and whose spinning mass is the battery. This is a landscape search, not a legal opinion; a patent attorney should run a freedom-to-operate check.
+
+<Table striped highlightOnHover withBorder withColumnBorders>
+  <thead>
+    <tr><th>Idea</th><th>Closest patents</th><th>Overlap</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Ring or rim as flywheel</td><td><a href="https://patents.google.com/patent/JPH02130270A">JPH02130270A</a>, US 7040858</td><td>A rim stores energy; this design uses the disk</td></tr>
+    <tr><td>Rimmed turbines</td><td>US 8598731, 7399162, 8556586, CA2522280</td><td>Rims on rotors, not as the main battery</td></tr>
+    <tr><td>Variable inertia, movable masses</td><td>WO2004011801, <a href="https://patents.google.com/patent/US8878376">US 8878376</a>, <a href="https://patents.google.com/patent/US11454216">US 11454216</a>, <a href="https://patents.google.com/patent/US10247262">US 10247262</a>, US 8443571</td><td>Controls rotor inertia; does not flatten blades</td></tr>
+    <tr><td>Separate flywheel with clutch</td><td><a href="https://patents.google.com/patent/DE202011105379U1">DE202011105379U1</a></td><td>A separate flywheel, not the rotor itself</td></tr>
+    <tr><td>Clutch lets the rotor idle</td><td>US 11125212, 9097295, 6856042, 4613763</td><td>Rotor coasts; blades stay in place</td></tr>
+  </tbody>
+</Table>
+
+**Feature comparison.** Each earlier idea covers one feature; the proposed design covers all four in one part.
+
+<Table withBorder withColumnBorders>
+  <thead>
+    <tr><th>Idea</th><th>Rotor stores energy</th><th>Rotor can idle in no wind</th><th>Blades flatten for low drag</th><th>Disk is blades and battery</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Rim as flywheel</td><td style={{ background: '#1E7A3A', color: '#fff' }}>Yes</td><td style={{ background: '#B3261E', color: '#fff' }}>No</td><td style={{ background: '#B3261E', color: '#fff' }}>No</td><td style={{ background: '#B3261E', color: '#fff' }}>No</td></tr>
+    <tr><td>Movable masses</td><td style={{ background: '#1E7A3A', color: '#fff' }}>Yes</td><td style={{ background: '#B3261E', color: '#fff' }}>No</td><td style={{ background: '#B3261E', color: '#fff' }}>No</td><td style={{ background: '#B3261E', color: '#fff' }}>No</td></tr>
+    <tr><td>Clutch and idle</td><td style={{ background: '#B3261E', color: '#fff' }}>No</td><td style={{ background: '#1E7A3A', color: '#fff' }}>Yes</td><td style={{ background: '#B3261E', color: '#fff' }}>No</td><td style={{ background: '#B3261E', color: '#fff' }}>No</td></tr>
+    <tr><td><strong>This design (proposed)</strong></td><td style={{ background: '#1E7A3A', color: '#fff' }}>Yes</td><td style={{ background: '#1E7A3A', color: '#fff' }}>Yes</td><td style={{ background: '#1E7A3A', color: '#fff' }}>Yes</td><td style={{ background: '#1E7A3A', color: '#fff' }}>Yes</td></tr>
+  </tbody>
+</Table>
+
+**Not found.** No patent found for flattening the blades into a low-drag disk so the rotor itself is the battery, and none for a sheet-metal rotor built around that idea.
+
+**Limits of this search.** The claims of several patents are unread: US 7040858 and two others returned no machine-readable text, and the Google Patents pages give abstracts, not full claims. Only a patent attorney can judge claim scope.
+
+**Next step.** Brief a patent attorney on the combination before any public disclosure.
+
+## Work plan
+
+Each phase ends in a go/no-go decision, and hardware is built only after Phase 1 passes. Durations and budgets are not set yet.
+
+<Table striped highlightOnHover withBorder withColumnBorders>
+  <thead>
+    <tr><th>Phase</th><th>Work</th><th>Go/no-go gate</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1. Modeling</td><td>Windage, stored energy, hold time and noise for a few disk sizes; gyroscopic loads</td><td>Hold time long enough to matter, or stop</td></tr>
+    <tr><td>2. Bench tests</td><td>Small spinning disk with flat and tilted blades, in air</td><td>Measured loss matches or beats the model</td></tr>
+    <tr><td>3. Sheet-metal tests</td><td>Formed panels, joints, coatings; fatigue and erosion coupons</td><td>Panels survive the load cycles</td></tr>
+    <tr><td>4. Prototype</td><td>Small turbine at a windy test site, such as a coast or a desert</td><td>Wind output plus coasting both demonstrated</td></tr>
+    <tr><td>5. Pilot decision</td><td>Cost per kWh including panel replacement; patent position</td><td>Build a pilot or stop</td></tr>
+  </tbody>
+</Table>
+
+## Expected benefits, assumptions and references
+
+If the hypotheses hold, the project gives India a wind turbine built from a locally plentiful input with storage in the rotor and no separate battery.
+
+- **Storage without transmission.** The spinning mass is the battery, so there is no gearbox or conversion step between turbine and store.
+- **Recyclable, local material.** Steel is [over 90% recyclable](https://www.fraunhofer.de/en/press/research-news/2015/may/Generating-eco-friendly-power-with-metal-rotor-blades.html), and India consumed 164.36 Mt in FY26.
+- **Replace, do not repair.** Panels are swapped on a schedule, which keeps balance and aerodynamics predictable.
+- **Sites with few neighbors.** Deserts and offshore sites ease noise limits, though not erosion.
+
+**Assumptions and caveats.** This is a hypothesis document at concept stage. Loss figures, hold time and cost are unknown and come from simulation and prototypes. The 3D model is illustrative, not calculated. Noise levels for turbines are quoted at 300 and 500 m; city siting needs its own modeling.
+
+**References.**
+
+- [Fraunhofer, metal rotor blades](https://www.fraunhofer.de/en/press/research-news/2015/may/Generating-eco-friendly-power-with-metal-rotor-blades.html)
+- [TU Delft, rotor kinetic energy](https://repository.tudelft.nl/file/File_8c8e6559-b4a2-4e51-a341-ece04b9fde01)
+- [Flywheel energy storage, Wikipedia](https://en.wikipedia.org/wiki/Flywheel_energy_storage)
+- [Ministry of Steel, June 2026 overview](https://steel.gov.in/sites/default/files/2026-07/An%20Overview%20of%20Steel%20Sector%20for%20the%20month%20of%20June%2C%202026.pdf)
+- [IMTMA machine-tool data, Business Standard](https://www.business-standard.com/s/2gAppNb)
+- [GE, how loud is a wind turbine](https://www.ge.com/reports/how-loud-is-a-wind-turbine) and [US DOE, wind turbine sound](https://windexchange.energy.gov/projects/sound)
+- [CPCB noise standards, DPCC](https://dpcc.delhi.gov.in/dpcc/noise-standards) and [CSE, Delhi noise survey](https://www.cseindia.org/cse-surveys-noise-pollution-in-delhi--3172)
+- [TERI wind potential reassessment](https://www.teriin.org/press-release/teri-reassessment-estimates-indias-onshore-wind-potential-1210-gw-150-m-and-2934-gw), [OECD offshore roadmap](https://www.oecd.org/en/publications/clean-energy-finance-and-investment-roadmap-of-india_21b6e411-en/full-report/component-7.html) and [MNRE offshore wind](https://mnre.gov.in/en/off-shore-wind/)
+- Patents: [US 12129868](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/12129868) and [US 7488155](https://image-ppubs.uspto.gov/dirsearch-public/print/downloadPdf/7488155), plus those linked under Prior art
+
+**License.** The 3D model, slides and text of this post are released under the MIT License, copyright (c) 2026 the authors.

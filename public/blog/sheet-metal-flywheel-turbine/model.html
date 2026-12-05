@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<!-- MIT License. Copyright (c) 2026 the authors. See the LICENSE file. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sheet-Metal Wind Turbine: Rotor as Flywheel Battery (3D)</title>
+<style>
+:root{--bg:#f6f7f9;--ink:#1c2430;--quiet:#5b6675;--card:#fff;--line:#d9dee5;--accent:#2563eb;--good:#0f9d75;--bad:#d9534f}
+@media (prefers-color-scheme:dark){:root{--bg:#12161c;--ink:#e8ecf1;--quiet:#9aa5b4;--card:#1b212a;--line:#2d3642;--accent:#6ea0ff;--good:#34c79b;--bad:#ef7a76}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{padding:16px 20px 8px;max-width:1100px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+header p{margin:0;color:var(--quiet);font-size:14px}
+</style>
+<header>
+<h1>Sheet-metal turbine: the rotor is the flywheel battery</h1>
+<p>Two semicircular halves tilt to catch wind. With no wind they lie flat, a "pizza slicer without teeth", and the rotor coasts. Drag to orbit, scroll to zoom. Illustrative model, not calculated physics. A counterweight box sits behind the nacelle. MIT licensed. The two-blade rotor is a simplified model; the real design will differ.</p>
+</header>
+<style>
+#stage{position:relative;max-width:1100px;margin:8px auto 0;height:min(60vh,540px);min-height:340px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#cfe3f5}
+#stage canvas{display:block;width:100%;height:100%}
+#badge{position:absolute;left:12px;top:12px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.88);color:#1c2430;font-weight:600;font-size:13px}
+</style>
+<div id="stage"><div id="badge" role="status">Wind mode: generating</div></div>
+<style>
+#panel{max-width:1100px;margin:12px auto 24px;padding:0 20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.card h2{font-size:13px;margin:0 0 8px;color:var(--quiet);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:6px 12px;cursor:pointer;margin:0 6px 6px 0}
+button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);font-weight:600}
+input[type=range]{width:100%}
+.bar{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin:4px 0 8px}
+.bar>i{display:block;height:100%;width:0;background:var(--accent)}
+.row{display:flex;justify-content:space-between;font-size:13px;color:var(--quiet)}
+.row b{color:var(--ink)}
+.note{font-size:12.5px;color:var(--quiet);margin:6px 0 0}
+</style>
+<div id="panel">
+  <div class="card">
+    <h2>Wind</h2>
+    <button id="windOn" aria-pressed="true">Wind on</button>
+    <button id="windOff" aria-pressed="false">Wind off</button>
+    <p class="note">Switch the wind off and watch how long the rotor keeps spinning.</p>
+  </div>
+  <div class="card">
+    <h2>Blade tilt</h2>
+    <button id="auto" aria-pressed="true">Auto</button>
+    <button id="manual" aria-pressed="false">Manual</button>
+    <label for="tilt" class="row"><span>Tilt from flat</span><b id="tiltTxt">0°</b></label>
+    <input id="tilt" type="range" min="0" max="60" value="35" disabled>
+    <p class="note">Auto tilts in wind and goes flat when it stops. Try Manual with tilt left high after the wind stops: speed drops fast.</p>
+  </div>
+  <div class="card">
+    <h2>Camera</h2>
+    <button id="vAngle" aria-pressed="true">3/4 view</button>
+    <button id="vFront" aria-pressed="false">Front view</button>
+    <button id="vSide" aria-pressed="false">Side view</button>
+    <p class="note">Flat: a full circle from the front, a thin edge from the side. Tilted: narrower from the front, fatter from the side.</p>
+  </div>
+  <div class="card">
+    <h2>Rotor as battery</h2>
+    <div class="row"><span>Rotor speed</span><b id="spdTxt">0%</b></div>
+    <div class="bar"><i id="spdBar"></i></div>
+    <div class="row"><span>Stored energy (speed squared)</span><b id="enTxt">0%</b></div>
+    <div class="bar"><i id="enBar" style="background:var(--good)"></i></div>
+    <p class="note">Hold time depends on air friction, which Phase 1 modeling will measure.</p>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var scene=new THREE.Scene();
+  scene.background=new THREE.Color(0xcfe3f5);
+  scene.fog=new THREE.Fog(0xcfe3f5,30,70);
+  var camera=new THREE.PerspectiveCamera(45,stage.clientWidth/stage.clientHeight,0.1,200);
+  var renderer=new THREE.WebGLRenderer({antialias:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+  renderer.setSize(stage.clientWidth,stage.clientHeight);
+  stage.appendChild(renderer.domElement);
+  var controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.target.set(0,5.0,1.0);controls.enableDamping=true;controls.maxPolarAngle=Math.PI*0.52;
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8a9a7a,0.9));
+  var sun=new THREE.DirectionalLight(0xffffff,0.8);sun.position.set(6,12,8);scene.add(sun);
+
+  var ground=new THREE.Mesh(new THREE.CircleGeometry(60,48),new THREE.MeshLambertMaterial({color:0xd9c7a0}));
+  ground.rotation.x=-Math.PI/2;scene.add(ground);
+
+  var steel=new THREE.MeshStandardMaterial({color:0x9aa7b4,metalness:0.6,roughness:0.45});
+  var tower=new THREE.Mesh(new THREE.CylinderGeometry(0.12,0.22,5.2,20),steel);
+  tower.position.y=2.6;scene.add(tower);
+  var nacelle=new THREE.Mesh(new THREE.BoxGeometry(0.5,0.45,0.9),steel);
+  nacelle.position.set(0,5.3,-0.1);scene.add(nacelle);
+  var cw=new THREE.Mesh(new THREE.BoxGeometry(0.8,0.7,0.9),steel);cw.position.set(0,5.3,-1.1);scene.add(cw);
+  var cwArm=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.2,0.4),steel);cwArm.position.set(0,5.3,-0.55);scene.add(cwArm);
+  var shaft=new THREE.Mesh(new THREE.CylinderGeometry(0.07,0.07,1.9,16),steel);shaft.rotation.x=Math.PI/2;shaft.position.set(0,5.4,1.1);scene.add(shaft);
+
+  var R=2.2;
+  var hubPos=new THREE.Vector3(0,5.4,2.1);
+  var spin=new THREE.Group();spin.position.copy(hubPos);scene.add(spin);
+  var hub=new THREE.Mesh(new THREE.CylinderGeometry(0.14,0.14,0.3,16),steel);
+  hub.rotation.x=Math.PI/2;spin.add(hub);
+
+  function halfShape(sign){
+    var s=new THREE.Shape();
+    s.moveTo(-R,0);
+    s.absarc(0,0,R,Math.PI,0,sign>0?true:false);
+    s.lineTo(-R,0);
+    // sign>0: upper half; sign<0: lower half
+    return s;
+  }
+  function makeHalf(sign,color){
+    var geo=new THREE.ExtrudeGeometry(halfShape(sign),{depth:0.04,bevelEnabled:false,curveSegments:48});
+    geo.translate(0,0,-0.02);
+    var mat=new THREE.MeshStandardMaterial({color:color,metalness:0.55,roughness:0.4,side:THREE.DoubleSide});
+    var mesh=new THREE.Mesh(geo,mat);
+    var rim=new THREE.LineSegments(new THREE.EdgesGeometry(geo),new THREE.LineBasicMaterial({color:0x234a3f}));
+    var pivot=new THREE.Group();pivot.add(mesh);pivot.add(rim);
+    return pivot;
+  }
+  var upper=makeHalf(1,0x3fb892),lower=makeHalf(-1,0x2d8f72);
+  spin.add(upper);spin.add(lower);
+  var axis=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,-R-0.2,0),new THREE.Vector3(0,R+0.2,0)]),new THREE.LineDashedMaterial({color:0x1c2430,dashSize:0.12,gapSize:0.1}));
+  axis.computeLineDistances();spin.add(axis);
+
+  // wind streaks
+  var N=70,pos=new Float32Array(N*6),seed=[];
+  for(var i=0;i<N;i++){seed.push([(Math.random()-0.5)*9,1.2+Math.random()*8,Math.random()*16-2]);}
+  var wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.BufferAttribute(pos,3));
+  var wm=new THREE.LineBasicMaterial({color:0x2563eb,transparent:true,opacity:0.0});
+  scene.add(new THREE.LineSegments(wg,wm));
+
+  var windOn=true,auto=true,tiltDeg=0,manualDeg=35,omega=0.0,windFade=1,spinAngle=0;
+  var $=function(id){return document.getElementById(id)};
+  function setPressed(a,b){a.setAttribute('aria-pressed','true');b.forEach(function(x){x.setAttribute('aria-pressed','false')})}
+  $('windOn').onclick=function(){windOn=true;setPressed($('windOn'),[$('windOff')])};
+  $('windOff').onclick=function(){windOn=false;setPressed($('windOff'),[$('windOn')])};
+  $('auto').onclick=function(){auto=true;$('tilt').disabled=true;setPressed($('auto'),[$('manual')])};
+  $('manual').onclick=function(){auto=false;$('tilt').disabled=false;setPressed($('manual'),[$('auto')])};
+  $('tilt').oninput=function(){manualDeg=+this.value};
+  var views={vAngle:[7,6.2,11],vFront:[0,5.4,13],vSide:[13,5.4,2.1]};
+  var camTarget=null;
+  Object.keys(views).forEach(function(k){$(k).onclick=function(){
+    camTarget=new THREE.Vector3(views[k][0],views[k][1],views[k][2]);
+    setPressed($(k),Object.keys(views).filter(function(x){return x!==k}).map($));
+  }});
+  camera.position.set(7,6.2,11);
+
+  var last=performance.now();
+  function frame(now){
+    var dt=Math.min((now-last)/1000,0.05);last=now;
+    // tilt target
+    var target=auto?(windOn?35:0):manualDeg;
+    var d=target-tiltDeg;tiltDeg+=Math.sign(d)*Math.min(Math.abs(d),40*dt);
+    var th=tiltDeg*Math.PI/180;
+    upper.rotation.y=th;lower.rotation.y=-th;
+    // illustrative dynamics (omega 0..1)
+    var v=windOn?1:0;
+    var drive=v*1.1*Math.sin(2*th)*Math.max(0,1-omega);
+    var drag=omega*omega*(0.02+0.5*Math.pow(Math.sin(th),2))+0.002*omega;
+    omega=Math.max(0,omega+(drive-drag)*0.5*dt*2);
+    spinAngle+=omega*6*dt;spin.rotation.z=spinAngle;
+    // wind streaks
+    windFade+=((windOn?1:0)-windFade)*Math.min(1,dt*3);
+    wm.opacity=0.55*windFade;
+    for(var i=0;i<N;i++){
+      seed[i][2]-=6*dt*(0.5+windFade*0.5);
+      if(seed[i][2]<-3){seed[i][2]=13+Math.random()*3;}
+      var p=i*6;pos[p]=seed[i][0];pos[p+1]=seed[i][1];pos[p+2]=seed[i][2];
+      pos[p+3]=seed[i][0];pos[p+4]=seed[i][1];pos[p+5]=seed[i][2]+0.7;
+    }
+    wg.attributes.position.needsUpdate=true;
+    if(camTarget){camera.position.lerp(camTarget,Math.min(1,dt*4));if(camera.position.distanceTo(camTarget)<0.05)camTarget=null;}
+    controls.update();
+    // UI
+    var s=Math.round(omega*100),e=Math.round(omega*omega*100);
+    $('spdBar').style.width=s+'%';$('enBar').style.width=e+'%';
+    $('spdTxt').textContent=s+'%';$('enTxt').textContent=e+'%';
+    $('tiltTxt').textContent=Math.round(tiltDeg)+'°';
+    $('badge').textContent=windOn?'Wind mode: generating':(omega>0.02?'Battery mode: coasting':'Stopped');
+    renderer.render(scene,camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  function onResize(){camera.aspect=stage.clientWidth/stage.clientHeight;camera.updateProjectionMatrix();renderer.setSize(stage.clientWidth,stage.clientHeight)}
+  window.addEventListener('resize',onResize);
+})();
+</script>
+</body>
+</html>
