@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sarsen lever lab</title>
+<style>
+/* layout idea: full-height 3D stage on the left, control rail on the right */
+:root{--bg:#e6ecef;--panel:#ffffff;--ink:#13202a;--muted:#55666f;--line:#cdd7dd;--accent:#245aa8;--good:#1b7a4b;--warn:#9c6200;--bad:#b3261e;--sky:#dbe7ee;--ground:#7f9270;
+--display:"Barlow Semi Condensed","Arial Narrow",sans-serif;--body:"IBM Plex Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1418;--panel:#151d23;--ink:#e4ecf0;--muted:#93a4af;--line:#2a3741;--accent:#6aa7ff;--good:#4cc38a;--warn:#e0a53a;--bad:#ff7b72;--sky:#16222b;--ground:#3a4536;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1418;--panel:#151d23;--ink:#e4ecf0;--muted:#93a4af;--line:#2a3741;--accent:#6aa7ff;--good:#4cc38a;--warn:#e0a53a;--bad:#ff7b72;--sky:#16222b;--ground:#3a4536;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--body)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:100%}
+.stage{position:relative;min-height:0;min-width:0;background:var(--sky)}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.viewbar{position:absolute;top:12px;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px}
+.btn{font:500 13px var(--body);color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn:focus-visible,input[type=range]:focus-visible,input[type=checkbox]:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.spacer{margin-left:auto}
+.pills{position:absolute;left:12px;bottom:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.pill{display:inline-flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 11px 4px 9px;font-size:12.5px}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--muted);flex:none}
+.pill.good i{background:var(--good)}.pill.warn i{background:var(--warn)}.pill.bad i{background:var(--bad)}
+.rail{overflow-y:auto;background:var(--panel);border-left:1px solid var(--line);padding:18px 18px 28px;display:flex;flex-direction:column;gap:20px;min-height:0}
+@media (max-width:820px){.app{grid-template-columns:minmax(0,1fr);grid-template-rows:50% minmax(0,1fr)}.rail{border-left:0;border-top:1px solid var(--line)}}
+</style>
+<div class="app">
+  <main class="stage" id="stage">
+    <canvas id="c" aria-label="3D cutaway view of a sarsen stone being raised into a pit by log levers and then a rope"></canvas>
+    <div class="viewbar">
+      <button class="btn" data-view="side" type="button">Side</button>
+      <button class="btn" data-view="angled" type="button">Angled</button>
+      <button class="btn" data-view="top" type="button">Top</button>
+      <button class="btn primary" id="play" type="button">Play lift</button>
+      <button class="btn" id="flat" type="button">Flat</button>
+      <button class="btn spacer" id="reset" type="button">Reset all</button>
+    </div>
+    <div class="pills" id="pills" aria-live="polite"></div>
+  </main>
+  <aside class="rail">
+    <style>
+      .rail h1{font:600 26px/1.1 var(--display);margin:0 0 6px;letter-spacing:.01em}
+      .rail h2{font:600 16px/1.2 var(--display);margin:0 0 10px;letter-spacing:.02em}
+      .rail p{margin:0;color:var(--muted);max-width:60ch}
+      .ctl{display:grid;grid-template-columns:1fr auto;gap:2px 8px;margin-bottom:10px}
+      .ctl label{font-size:13px}
+      .ctl output{font:500 13px var(--mono);font-variant-numeric:tabular-nums}
+      .ctl input{grid-column:1/-1;width:100%;margin:2px 0 0;accent-color:var(--accent)}
+      .ctl input:disabled{opacity:.5}
+      .chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:0 0 10px;cursor:pointer}
+      .chk input{margin:2px 0 0;accent-color:var(--accent)}
+      dl.res{display:grid;grid-template-columns:auto 1fr;gap:7px 12px;margin:0}
+      dl.res dt{color:var(--muted);font-size:13px}
+      dl.res dd{margin:0;text-align:right;font:500 13px var(--mono);font-variant-numeric:tabular-nums}
+      #chart{width:100%;height:150px;display:block}
+      details{color:var(--muted);font-size:12.5px}
+      summary{cursor:pointer;color:var(--ink)}
+      details ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px}
+    </style>
+    <header>
+      <h1>Sarsen lever lab</h1>
+      <p>Raise a standing stone from flat into a dug pit. Log levers do the first stage, a rope over an A-frame does the rest. Change any slider and the loads, log size and crew update.</p>
+    </header>
+    <section><h2>Stone and pit</h2><div id="g-stone"></div></section>
+    <section><h2>Levers</h2><div id="g-lever"></div></section>
+    <section><h2>Crew and wood</h2><div id="g-crew"></div></section>
+    <section>
+      <h2>Results at this tilt</h2>
+      <dl class="res">
+        <dt>Lifting with</dt><dd id="r-mode"></dd>
+        <dt id="l-load">Load on each lever tip</dt><dd id="r-load"></dd>
+        <dt id="l-effort">Effort at each handle</dt><dd id="r-effort"></dd>
+        <dt>People needed</dt><dd id="r-crew"></dd>
+        <dt>Free end height</dt><dd id="r-end"></dd>
+        <dt>Stands above ground</dt><dd id="r-up"></dd>
+        <dt>Packing layers laid</dt><dd id="r-stroke"></dd>
+        <dt>Log (each)</dt><dd id="r-log"></dd>
+        <dt>Fulcrum stack</dt><dd id="r-ful"></dd>
+      </dl>
+    </section>
+    <section>
+      <h2>People needed by tilt</h2>
+      <canvas id="chart" aria-label="Chart of total people needed against tilt angle"></canvas>
+    </section>
+    <details>
+      <summary>Assumptions</summary>
+      <ul>
+        <li>Stone 1.0 m thick and 1.9 m wide. Its length includes the part that ends up underground.</li>
+        <li>The butt corner slides down the pit's sloped side while the underside slides over the pit's front edge. Contacts have no friction. The pit is drawn as a cutaway.</li>
+        <li>Levers push straight up 0.25 m in from the free end. Log weight is ignored.</li>
+        <li>After the hand-over angle, one rope runs from the stone's free end over an A-frame to a crew hauling on the ground. There are no pulleys.</li>
+        <li>Log diameter is sized for the heaviest load during the lever stage, in round green oak (900 kg/m³).</li>
+        <li>People stand two per 0.5 m on a lever handle and count by their distance from the fulcrum.</li>
+      </ul>
+    </details>
+  </aside>
+</div>
+
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var G=9.81, T=1.0, W=1.9, SET=0.25, HAND=0.3;
+var PIT_W=T+0.7, PIT_Z=W+0.8;
+var APEX={x:-3.2,y:6.8}, FRONT={x:7.0,y:1.0};
+var DEFAULTS={mass:25,len:5,depth:1.2,theta:10,ratio:10,a:0.6,hand:20,n:2,autoN:true,maxD:35,step:0.15,pf:450,sigma:10};
+var S=JSON.parse(JSON.stringify(DEFAULTS));
+var playing=false, dirty=true, Fpeak=0;
+
+/* ---------- controls ---------- */
+var specs=[
+ {g:'g-stone',k:'mass',l:'Stone mass',min:5,max:40,st:1,u:' t',d:0},
+ {g:'g-stone',k:'len',l:'Stone length, buried part included',min:3,max:7,st:0.1,u:' m',d:1},
+ {g:'g-stone',k:'depth',l:'Buried depth (pit depth)',min:0,max:2,st:0.1,u:' m',d:1},
+ {g:'g-stone',k:'theta',l:'Tilt from flat',min:0,max:90,st:0.5,u:'°',d:1},
+ {g:'g-lever',k:'ratio',l:'Lever ratio (effort arm : load arm)',min:3,max:20,st:0.5,u:' : 1',d:1},
+ {g:'g-lever',k:'a',l:'Load arm',min:0.3,max:1.2,st:0.05,u:' m',d:2},
+ {g:'g-lever',k:'hand',l:'Levers hand over to rope at',min:5,max:60,st:1,u:'°',d:0},
+ {g:'g-lever',k:'n',l:'Number of levers',min:1,max:12,st:1,u:'',d:0},
+ {g:'g-lever',k:'maxD',l:'Thickest log you can find',min:20,max:60,st:1,u:' cm',d:0},
+ {g:'g-lever',k:'step',l:'Lift per packing layer',min:0.05,max:0.4,st:0.01,u:' m',d:2},
+ {g:'g-crew',k:'pf',l:'Force per person',min:250,max:700,st:10,u:' N',d:0},
+ {g:'g-crew',k:'sigma',l:'Allowable log stress',min:5,max:20,st:0.5,u:' MPa',d:1}
+];
+var inputs={};
+specs.forEach(function(sp){
+  var row=document.createElement('div'); row.className='ctl';
+  var lab=document.createElement('label'); lab.htmlFor='in-'+sp.k; lab.textContent=sp.l;
+  var out=document.createElement('output'); out.htmlFor='in-'+sp.k;
+  var inp=document.createElement('input'); inp.type='range'; inp.id='in-'+sp.k;
+  inp.min=sp.min; inp.max=sp.max; inp.step=sp.st; inp.value=S[sp.k];
+  row.appendChild(lab); row.appendChild(out); row.appendChild(inp);
+  $(sp.g).appendChild(row);
+  inputs[sp.k]=inp;
+  sp.show=function(){ out.textContent=(+S[sp.k]).toFixed(sp.d)+sp.u; };
+  sp.show();
+  inp.addEventListener('input',function(){ S[sp.k]=+inp.value; sp.show(); dirty=true; });
+});
+function syncControl(k){ inputs[k].value=S[k]; specs.forEach(function(sp){ if(sp.k===k) sp.show(); }); }
+/* automatic lever count switch, placed above the lever-count slider */
+var autoRow=document.createElement('label'); autoRow.className='chk';
+autoRow.innerHTML='<input type="checkbox" id="auto" checked><span>Pick the number of levers from the thickest log you can find</span>';
+inputs.n.parentNode.parentNode.insertBefore(autoRow,inputs.n.parentNode);
+var autoBox=$('auto');
+function applyAutoUi(){ autoBox.checked=S.autoN; inputs.n.disabled=S.autoN; }
+autoBox.addEventListener('change',function(){ S.autoN=autoBox.checked; applyAutoUi(); dirty=true; });
+applyAutoUi();
+
+/* ---------- physics ---------- */
+/* Rigid stone, local axes: s along the underside from the butt, n out of the underside. The underside always
+   passes over the pit's front edge P at the origin, and the butt's bottom corner B slides down a ramp from
+   (-r,0) at flat to (0,-depth) when upright. Forces: normal at P, normal at B, and the lifting agent. */
+function kin(thDeg){
+  var th=thDeg*Math.PI/180, sn=Math.sin(th), cs=Math.cos(th);
+  var d=S.depth, r=Math.min(0.8*d,1.2), L=S.len, pit=d>=0.02;
+  /* guide path of the butt corner: B(lam)=(-r(1-lam), -d*lam*(2-lam)), a ramp that flattens into the pit floor */
+  var lam=pit?(2*r*sn)/(2*d*cs+r*sn+Math.sqrt(4*d*d*cs*cs+r*r*sn*sn)):0;
+  var B=pit?{x:-r*(1-lam),y:-d*lam*(2-lam)}:{x:0,y:0};
+  var gx=2*d*(1-lam), gl=Math.hypot(gx,r), nb=pit?{x:gx/gl,y:r/gl}:{x:0,y:1};
+  var es={x:cs,y:sn}, en={x:-sn,y:cs}, sc=L-SET;
+  return {th:th,sn:sn,cs:cs,d:d,r:r,pit:pit,B:B,nb:nb,es:es,en:en,sc:sc,
+    C:{x:B.x+L/2*es.x+T/2*en.x,y:B.y+L/2*es.y+T/2*en.y},
+    Q:{x:B.x+sc*es.x,y:B.y+sc*es.y},
+    R:{x:B.x+L*es.x+T/2*en.x,y:B.y+L*es.y+T/2*en.y}};
+}
+function det3(m){return m[0][0]*(m[1][1]*m[2][2]-m[1][2]*m[2][1])-m[0][1]*(m[1][0]*m[2][2]-m[1][2]*m[2][0])+m[0][2]*(m[1][0]*m[2][1]-m[1][1]*m[2][0]);}
+function solve3(A,b){
+  var D=det3(A); if(Math.abs(D)<1e-9) return null; var out=[];
+  for(var c=0;c<3;c++){ var M=A.map(function(row,i){return row.map(function(v,j){return j===c?b[i]:v;});}); out.push(det3(M)/D); }
+  return out;
+}
+/* rope from the stone's free end to an anchor point; returns tension (negative if it would have to push) */
+function ropeSolve(k,ax,ay){
+  var Mg=S.mass*1000*G;
+  var vx=ax-k.R.x, vy=ay-k.R.y, vl=Math.hypot(vx,vy), ux=vx/vl, uy=vy/vl;
+  var tT=k.R.x*uy-k.R.y*ux, T0;
+  if(!k.pit){
+    T0=Math.abs(tT)>1e-6?Mg*k.C.x/tT:0;
+  } else {
+    var nbx=k.nb.x, nby=k.nb.y, tB=k.B.x*nby-k.B.y*nbx;
+    var s2=solve3([[-k.sn,nbx,ux],[k.cs,nby,uy],[0,tB,tT]],[0,Mg,Mg*k.C.x]);
+    T0=s2?s2[2]:0;
+  }
+  return {T:T0,u:{x:ux,y:uy}};
+}
+function forces(thDeg){
+  var k=kin(thDeg), Mg=S.mass*1000*G, out={k:k,F:0,T:0,hold:false};
+  if(!k.pit){
+    out.F=Math.max(0,Mg*k.C.x/k.Q.x);
+  } else {
+    var nbx=k.nb.x, nby=k.nb.y, tB=k.B.x*nby-k.B.y*nbx;
+    var s1=solve3([[-k.sn,nbx,0],[k.cs,nby,1],[0,tB,k.Q.x]],[0,Mg,Mg*k.C.x]);
+    out.F=s1?Math.max(0,s1[2]):0;
+  }
+  /* pull from behind over the A-frame; once the weight would tip the stone backward, hold it from the front instead */
+  var rp=ropeSolve(k,APEX.x,APEX.y);
+  if(rp.T<0){ rp=ropeSolve(k,FRONT.x,FRONT.y); out.hold=true; }
+  out.T=Math.abs(rp.T); out.u=rp.u;
+  return out;
+}
+function peakF(){
+  var m=0; for(var t=0;t<=S.hand+1e-9;t+=0.5){ m=Math.max(m,forces(t).F); } return m;
+}
+function crew(Nl,a,b,pf){
+  var req=Nl*a, sum=0, i=0, pos=[];
+  if(req<=0) return {count:0,ok:true,pos:pos};
+  while(sum<req && i<60){
+    var d=0.15+Math.floor(i/2)*0.5, arm=b-d;
+    if(arm<0.5) return {count:i,ok:false,pos:pos};
+    sum+=pf*arm; pos.push(d); i++;
+  }
+  return {count:i,ok:sum>=req,pos:pos};
+}
+function logDesign(){
+  var M=(Fpeak/S.n)*S.a;
+  var D=Math.max(0.12,Math.cbrt(32*M/(Math.PI*S.sigma*1e6)));
+  var b=S.ratio*S.a, len=0.1+S.a+b+0.2, R=D/2;
+  return {D:D,R:R,len:len,b:b,mass:900*Math.PI*Math.pow(0.8*R,2)*len};
+}
+function nAutoFor(){
+  var dm=S.maxD/100;
+  var n=Math.ceil(Fpeak*S.a*32/(Math.PI*S.sigma*1e6*dm*dm*dm)-1e-9);
+  return Math.max(1,Math.min(12,n));
+}
+function frame(k,R){
+  var a=S.a, b=S.ratio*a, s=S.step;
+  var xt=k.Q.x, yt=Math.max(0,k.Q.y);
+  var c=Math.floor(yt/s+1e-9)*s;
+  var yF=HAND+b*(c+s-HAND)/(a+b);
+  yF=Math.max(yF,R+0.1);
+  var sinp=Math.max(-0.95,Math.min(0.95,(yt-yF)/a));
+  var ph=Math.asin(sinp);
+  var u=new THREE.Vector3(Math.cos(ph),-Math.sin(ph),0);
+  var T0=new THREE.Vector3(xt,yt,0);
+  return {c:c,yF:yF,u:u,T0:T0,F:T0.clone().addScaledVector(u,a),H:T0.clone().addScaledVector(u,a+b),yt:yt,lifts:Math.round(c/s)};
+}
+function leverZ(i){
+  if(S.n===1) return 0;
+  var sp=W/2-0.3; return -sp+2*sp*i/(S.n-1);
+}
+
+/* ---------- scene ---------- */
+var stage=$('stage'), canvas=$('c');
+var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
+renderer.shadowMap.enabled=true;
+var scene=new THREE.Scene();
+var camera=new THREE.PerspectiveCamera(42,1.5,0.1,300);
+var controls=new THREE.OrbitControls(camera,canvas);
+controls.enableDamping=true; controls.maxPolarAngle=Math.PI*0.495; controls.minDistance=3; controls.maxDistance=70;
+
+scene.add(new THREE.HemisphereLight(0xffffff,0x8a9a7a,0.6));
+var sun=new THREE.DirectionalLight(0xffffff,0.7);
+sun.position.set(8,16,12); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048);
+var sh_=sun.shadow.camera; sh_.left=-18; sh_.right=18; sh_.top=14; sh_.bottom=-8; sh_.near=1; sh_.far=70;
+scene.add(sun);
+
+var groundMat=new THREE.MeshStandardMaterial({color:0xaebb98,roughness:1});
+var ground=new THREE.Mesh(new THREE.BufferGeometry(),groundMat);
+ground.rotation.x=-Math.PI/2; ground.receiveShadow=true; scene.add(ground);
+var soilMat=new THREE.MeshStandardMaterial({color:0x6a5a48,roughness:1});
+var pit=new THREE.Group(); scene.add(pit);
+function buildPit(){
+  var d=S.depth;
+  var sh=new THREE.Shape(); sh.moveTo(-120,-120); sh.lineTo(120,-120); sh.lineTo(120,120); sh.lineTo(-120,120); sh.closePath();
+  if(d>=0.02){
+    var h=new THREE.Path(); h.moveTo(-PIT_W,-PIT_Z/2); h.lineTo(0,-PIT_Z/2); h.lineTo(0,PIT_Z/2); h.lineTo(-PIT_W,PIT_Z/2); h.closePath(); sh.holes.push(h);
+  }
+  ground.geometry.dispose(); ground.geometry=new THREE.ShapeGeometry(sh);
+  while(pit.children.length){var m=pit.children[0]; pit.remove(m); m.geometry.dispose();}
+  if(d<0.02) return;
+  function wall(w,hh,dd,x,y,z){var m=new THREE.Mesh(new THREE.BoxGeometry(w,hh,dd),soilMat); m.position.set(x,y,z); m.receiveShadow=true; pit.add(m);}
+  wall(PIT_W+0.2,0.1,PIT_Z+0.2,-PIT_W/2,-d-0.05,0);          /* floor */
+  wall(0.1,d,PIT_Z,-PIT_W-0.05,-d/2,0);                         /* rear wall */
+  wall(0.1,d,PIT_Z,0.05,-d/2,0);                                /* front wall */
+  wall(PIT_W,d,0.1,-PIT_W/2,-d/2,-PIT_Z/2-0.05);                /* far wall; near wall left out so the pit is a cutaway */
+}
+
+function readTheme(){
+  var cs=getComputedStyle(document.documentElement);
+  var sky=cs.getPropertyValue('--sky').trim(), gr=cs.getPropertyValue('--ground').trim();
+  scene.background=new THREE.Color(sky); scene.fog=new THREE.Fog(new THREE.Color(sky),50,140);
+  groundMat.color.set(gr); dirty=true;
+}
+readTheme();
+new MutationObserver(readTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+if(window.matchMedia) window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readTheme);
+
+function roundRect(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function makeLabel(text,sx,sy){
+  var c=document.createElement('canvas'); c.width=256; c.height=64;
+  var tex=new THREE.CanvasTexture(c);
+  var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,depthTest:false,transparent:true}));
+  sp.scale.set(sx||2.4,sy||0.6,1); sp.renderOrder=20;
+  var cur='';
+  function set(t){
+    if(t===cur) return; cur=t;
+    var g=c.getContext('2d'); g.clearRect(0,0,256,64);
+    g.fillStyle='rgba(15,25,32,0.84)'; roundRect(g,4,8,248,48,12); g.fill();
+    g.fillStyle='#fff'; g.font='600 22px "IBM Plex Sans",system-ui,sans-serif';
+    g.textAlign='center'; g.textBaseline='middle'; g.fillText(t,128,33); tex.needsUpdate=true;
+  }
+  set(text); return {sprite:sp,set:set};
+}
+
+/* ruler pole: 1 m ticks */
+(function(){
+  var pole=new THREE.Mesh(new THREE.CylinderGeometry(0.03,0.03,6,8),new THREE.MeshStandardMaterial({color:0x37454f}));
+  pole.position.set(2.6,3,-2.6); scene.add(pole);
+  for(var i=1;i<=6;i++){
+    var tk=new THREE.Mesh(new THREE.BoxGeometry(0.35,0.04,0.06),new THREE.MeshStandardMaterial({color:0x37454f}));
+    tk.position.set(2.6,i,-2.6); scene.add(tk);
+    var lb=makeLabel(i+' m',0.9,0.225); lb.sprite.position.set(3.35,i,-2.6); scene.add(lb.sprite);
+  }
+})();
+
+/* stone */
+function noiseTex(){
+  var c=document.createElement('canvas'); c.width=c.height=256; var x=c.getContext('2d');
+  x.fillStyle='#8f918b'; x.fillRect(0,0,256,256);
+  for(var i=0;i<5000;i++){var v=(110+Math.random()*60)|0; x.fillStyle='rgba('+v+','+v+','+(v-4)+',0.35)'; x.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*3,1+Math.random()*3);}
+  var t=new THREE.CanvasTexture(c); t.wrapS=t.wrapT=THREE.RepeatWrapping; t.repeat.set(3,1); return t;
+}
+var stoneMat=new THREE.MeshStandardMaterial({map:noiseTex(),roughness:0.95});
+var stone=new THREE.Group(); scene.add(stone);
+var stoneMesh=null;
+function buildStone(){
+  if(stoneMesh){stone.remove(stoneMesh); stoneMesh.geometry.dispose();}
+  var g=new THREE.BoxGeometry(S.len,T,W,10,4,6); g.translate(S.len/2,T/2,0);
+  var p=g.attributes.position;
+  for(var i=0;i<p.count;i++){
+    var x=p.getX(i),y=p.getY(i),z=p.getZ(i);
+    var n=Math.sin(x*5.1+z*3.7)*Math.cos(y*6.3+x*1.9)*0.035;
+    var edge=(y>0.01)?1:0;
+    p.setXYZ(i,x+n*0.6,y+n*edge,z+n*0.6);
+  }
+  g.computeVertexNormals();
+  stoneMesh=new THREE.Mesh(g,stoneMat); stoneMesh.castShadow=true; stoneMesh.receiveShadow=true; stone.add(stoneMesh);
+}
+
+/* levers */
+var oak=new THREE.MeshStandardMaterial({color:0x8a6234,roughness:0.9});
+var rockMats=[0x9b9a92,0x87867f,0xa8a69b].map(function(c){return new THREE.MeshStandardMaterial({color:c,roughness:0.95});});
+var MAXL=12;
+var leverMeshes=[], fulGroups=[], fulKeys=[], loadArrows=[], effortArrows=[];
+function arrow(color){
+  var a=new THREE.ArrowHelper(new THREE.Vector3(0,1,0),new THREE.Vector3(),1,color,0.3,0.18);
+  [a.line.material,a.cone.material].forEach(function(m){m.depthTest=false;m.transparent=true;});
+  a.renderOrder=15; a.line.renderOrder=15; a.cone.renderOrder=15; scene.add(a); return a;
+}
+for(var li=0;li<MAXL;li++){
+  var lm=new THREE.Mesh(new THREE.BufferGeometry(),oak); lm.castShadow=true; lm.receiveShadow=true; scene.add(lm); leverMeshes.push(lm);
+  var fg=new THREE.Group(); scene.add(fg); fulGroups.push(fg); fulKeys.push('');
+  loadArrows.push(arrow(0xd9381e)); effortArrows.push(arrow(0x1e7fd9));
+}
+function buildLever(){
+  var d=logDesign(), rT=0.55*d.R, rH=0.6*d.R, yFp=0.1+S.a;
+  var pts=[[0.001,0],[rT*0.7,0.01],[rT,0.06],[d.R,yFp],[rH,d.len-0.05],[rH*0.8,d.len],[0.001,d.len]].map(function(p){return new THREE.Vector2(p[0],p[1]);});
+  var geo=new THREE.LatheGeometry(pts,24);
+  leverMeshes.forEach(function(m){ if(m.geometry) m.geometry.dispose(); m.geometry=geo; });
+}
+function rng(seed){var s=seed>>>0||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function buildFulcrum(g,top){
+  while(g.children.length){var m=g.children[0]; g.remove(m); m.geometry.dispose();}
+  var layers=Math.max(1,Math.ceil(top/0.28)), h=top/layers, r=rng(7);
+  for(var l=0;l<layers;l++){
+    var off=(l%2)?0.1:-0.05;
+    for(var ix=0;ix<2;ix++)for(var iz=0;iz<2;iz++){
+      var w=0.38+r()*0.06, dp=0.38+r()*0.06;
+      var m2=new THREE.Mesh(new THREE.BoxGeometry(w,h*0.98,dp),rockMats[(l+ix+iz)%3]);
+      m2.position.set((ix-0.5)*0.4+off,(l+0.5)*h,(iz-0.5)*0.4); m2.rotation.y=(r()-0.5)*0.3;
+      m2.castShadow=true; m2.receiveShadow=true; g.add(m2);
+    }
+  }
+}
+
+/* packing under the stone */
+var woodA=new THREE.MeshStandardMaterial({color:0x6e4d2b,roughness:0.9}), woodB=new THREE.MeshStandardMaterial({color:0x7d5a35,roughness:0.9});
+var crib=new THREE.Group(); scene.add(crib); var cribKey='';
+function buildCrib(height,s){
+  while(crib.children.length){var m=crib.children[0]; crib.remove(m); m.geometry.dispose();}
+  if(height<0.01) return;
+  var layers=Math.min(60,Math.max(1,Math.round(height/s))), h=height/layers;
+  for(var l=0;l<layers;l++){
+    var m2=new THREE.Mesh(new THREE.BoxGeometry(0.9,h*0.96,1.4),(l%2)?woodA:woodB);
+    m2.position.set(0,(l+0.5)*h,0); m2.castShadow=true; m2.receiveShadow=true; crib.add(m2);
+  }
+}
+
+/* A-frame and rope for the second stage */
+var Y=new THREE.Vector3(0,1,0), tmpV=new THREE.Vector3(), tmpD=new THREE.Vector3(), tmpA=new THREE.Vector3(), tmpB=new THREE.Vector3();
+function cyl(rad,color){var m=new THREE.Mesh(new THREE.CylinderGeometry(rad,rad,1,8),new THREE.MeshStandardMaterial({color:color,roughness:0.9})); m.castShadow=true; scene.add(m); return m;}
+function place(m,a,b){
+  tmpD.copy(b).sub(a); var len=tmpD.length();
+  m.position.copy(a).addScaledVector(tmpD,0.5); m.quaternion.setFromUnitVectors(Y,tmpD.normalize()); m.scale.set(1,len,1);
+}
+var legA=cyl(0.11,0x7d5a35), legB=cyl(0.11,0x7d5a35), ropeA=cyl(0.035,0xd9c9a0), ropeB=cyl(0.035,0xd9c9a0), ropeC=cyl(0.035,0xd9c9a0);
+place(legA,new THREE.Vector3(APEX.x,APEX.y,0),new THREE.Vector3(APEX.x,0,-2.2));
+place(legB,new THREE.Vector3(APEX.x,APEX.y,0),new THREE.Vector3(APEX.x,0,2.2));
+var GRIP={x:-7.0,y:1.0};
+
+/* crew */
+var MAXP=800, dm=new THREE.Object3D();
+var personMat=new THREE.MeshStandardMaterial({color:0xffffff,roughness:0.8});
+var bodies=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.17,0.17,1.35,10),personMat,MAXP);
+var heads=new THREE.InstancedMesh(new THREE.SphereGeometry(0.13,12,10),new THREE.MeshStandardMaterial({color:0xd8b08c,roughness:0.8}),MAXP);
+var ropes=new THREE.InstancedMesh(new THREE.CylinderGeometry(0.012,0.012,1,6),new THREE.MeshStandardMaterial({color:0xd9c9a0}),MAXP);
+[bodies,heads,ropes].forEach(function(m){m.frustumCulled=false;m.castShadow=true;scene.add(m);});
+var tones=[0x3d6a8a,0x8a4f3d,0x4f7a55,0x7a6a3d,0x6a4f7a];
+for(var pi=0;pi<MAXP;pi++){bodies.setColorAt(pi,new THREE.Color(tones[pi%tones.length]));}
+bodies.instanceColor.needsUpdate=true;
+
+/* labels */
+var lblStone=makeLabel('Sarsen'), lblFul=makeLabel('Fulcrum',1.8,0.45), lblEff=makeLabel('Effort',2.8,0.7);
+[lblStone,lblFul,lblEff].forEach(function(l){scene.add(l.sprite);});
+
+/* ---------- per-frame update ---------- */
+var geoKey='';
+function ensureGeo(){
+  var k=[S.len,S.ratio,S.a,S.sigma,S.mass,S.n,Math.round(Fpeak/100)].join('|');
+  if(k!==geoKey){geoKey=k; buildStone(); buildLever(); fulKeys=fulKeys.map(function(){return '';});}
+  var pk=S.depth.toFixed(2);
+  if(pk!==ensureGeo.pk){ensureGeo.pk=pk; buildPit();}
+}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
+var HX=[-0.9,-0.3,0.3,0.9];
+
+function update(){
+  var f=forces(S.theta), k=f.k, th=k.th;
+  var leverMode=S.theta<=S.hand;
+  var ld=logDesign(), fr=frame(k,ld.R);
+  var Nl=f.F/S.n, E=Nl*S.a/ld.b, cr=crew(Nl,S.a,ld.b,S.pf);
+  var ropePeople=Math.min(600,Math.ceil(f.T/S.pf));
+  stone.position.set(k.B.x,k.B.y,0); stone.rotation.z=th;
+
+  var kk=0;
+  /* lever stage objects */
+  var cribX=k.B.x+(S.len-1.6)*k.cs;
+  var cribH=leverMode&&cribX>0.5?Math.floor((cribX*Math.tan(th))/S.step)*S.step:0; if(cribH<0.02) cribH=0;
+  var ck=cribH.toFixed(3)+'|'+S.step;
+  if(ck!==cribKey){cribKey=ck; buildCrib(cribH,S.step);}
+  crib.position.set(cribX,0,0);
+
+  var top=Math.max(0.05,fr.yF-ld.R), fk=top.toFixed(3);
+  var el=clamp(0.4+E/5000,0.4,2.2), ll=clamp(0.4+Nl/50000,0.4,2.4);
+  for(var i=0;i<MAXL;i++){
+    var on=leverMode&&i<S.n;
+    leverMeshes[i].visible=on; fulGroups[i].visible=on; loadArrows[i].visible=on; effortArrows[i].visible=on;
+    if(!on) continue;
+    var z=leverZ(i), lm=leverMeshes[i];
+    lm.quaternion.setFromUnitVectors(Y,fr.u);
+    lm.position.copy(fr.T0).addScaledVector(fr.u,-0.1); lm.position.z=z;
+    if(fulKeys[i]!==fk){fulKeys[i]=fk; buildFulcrum(fulGroups[i],top);}
+    fulGroups[i].position.set(fr.F.x,0,z);
+    tmpV.set(fr.T0.x,fr.T0.y-ll,z); loadArrows[i].position.copy(tmpV); loadArrows[i].setDirection(tmpD.set(0,1,0)); loadArrows[i].setLength(ll,0.3,0.18);
+    tmpV.set(fr.H.x,fr.H.y+el,z); effortArrows[i].position.copy(tmpV); effortArrows[i].setDirection(tmpD.set(0,-1,0)); effortArrows[i].setLength(el,0.3,0.18);
+    for(var j=0;j<cr.count&&kk<MAXP;j++){
+      var d=cr.pos[j], side=(j%2?1:-1)*0.26;
+      var px=fr.H.x-fr.u.x*d, py=fr.H.y-fr.u.y*d;
+      dm.rotation.set(0,0,0); dm.scale.set(1,1,1);
+      dm.position.set(px,0.675,z+side); dm.updateMatrix(); bodies.setMatrixAt(kk,dm.matrix);
+      dm.position.set(px,1.5,z+side); dm.updateMatrix(); heads.setMatrixAt(kk,dm.matrix);
+      var rl=py-1.3;
+      if(rl>0.03){dm.position.set(px,1.3+rl/2,z+side*0.5); dm.scale.set(1,rl,1);} else {dm.position.set(px,1.3,z); dm.scale.set(0,0,0);}
+      dm.updateMatrix(); ropes.setMatrixAt(kk,dm.matrix);
+      kk++;
+    }
+  }
+
+  /* rope stage objects */
+  var ropeOn=!leverMode;
+  legA.visible=legB.visible=ropeA.visible=ropeB.visible=ropeC.visible=ropeOn;
+  if(ropeOn){
+    var Rp=new THREE.Vector3(k.R.x,k.R.y,0), Ap=new THREE.Vector3(APEX.x,APEX.y,0), Gp=new THREE.Vector3(GRIP.x,GRIP.y,0);
+    var Fp=new THREE.Vector3(FRONT.x,FRONT.y,0);
+    var slots=Math.ceil(ropePeople/4), gl=slots*0.55+0.6, dirX=f.hold?1:-1, baseX=f.hold?FRONT.x:GRIP.x;
+    if(f.hold){ place(ropeA,Rp,Fp); ropeB.visible=false; place(ropeC,Fp,new THREE.Vector3(FRONT.x+gl,FRONT.y,0)); }
+    else { place(ropeA,Rp,Ap); place(ropeB,Ap,Gp); place(ropeC,Gp,new THREE.Vector3(GRIP.x-gl,GRIP.y,0)); }
+    loadArrows[0].visible=true;
+    var tl=clamp(0.6+f.T/40000,0.6,3);
+    loadArrows[0].position.set(k.R.x,k.R.y,0); loadArrows[0].setDirection(tmpD.set(f.u.x,f.u.y,0)); loadArrows[0].setLength(tl,0.4,0.22);
+    for(var q=0;q<ropePeople&&kk<MAXP;q++){
+      var px2=baseX+dirX*(0.3+Math.floor(q/4)*0.55), z2=HX[q%4];
+      dm.rotation.set(0,0,0); dm.scale.set(1,1,1);
+      dm.position.set(px2,0.675,z2); dm.updateMatrix(); bodies.setMatrixAt(kk,dm.matrix);
+      dm.position.set(px2,1.5,z2); dm.updateMatrix(); heads.setMatrixAt(kk,dm.matrix);
+      dm.position.set(px2,1.3,0); dm.scale.set(0,0,0); dm.updateMatrix(); ropes.setMatrixAt(kk,dm.matrix);
+      kk++;
+    }
+  }
+  bodies.count=heads.count=ropes.count=kk;
+  bodies.instanceMatrix.needsUpdate=heads.instanceMatrix.needsUpdate=ropes.instanceMatrix.needsUpdate=true;
+
+  lblStone.set('Sarsen '+S.mass+' t');
+  lblStone.sprite.position.set(k.C.x+k.en.x*(T/2+0.8),k.C.y+k.en.y*(T/2+0.8),0);
+  if(leverMode){
+    lblFul.set('Fulcrum'); lblFul.sprite.position.set(fr.F.x,Math.max(fr.F.y+0.9,1.1),leverZ(0));
+    lblEff.set((E/1000).toFixed(1)+' kN per handle'); lblEff.sprite.position.set(fr.H.x,fr.H.y+el+0.6,leverZ(0));
+  } else {
+    lblFul.set('A-frame'); lblFul.sprite.position.set(APEX.x,APEX.y+0.8,0);
+    lblEff.set((f.hold?'Hold back ':'Pull ')+(f.T/1000).toFixed(0)+' kN, '+ropePeople+' people'); lblEff.sprite.position.set(f.hold?FRONT.x-0.5:GRIP.x-2.5,2.8,0);
+  }
+  return {f:f,k:k,ld:ld,fr:fr,cr:cr,E:E,Nl:Nl,leverMode:leverMode,ropePeople:ropePeople};
+}
+
+/* ---------- readouts ---------- */
+function totalPeopleAt(t){
+  var f=forces(t);
+  if(t<=S.hand){ var ld=logDesign(); var c=crew(f.F/S.n,S.a,ld.b,S.pf); return c.count*S.n; }
+  return Math.min(600,Math.ceil(f.T/S.pf));
+}
+function readouts(r){
+  var f=r.f, k=r.k, ld=r.ld, fr=r.fr, cr=r.cr;
+  var total=r.leverMode?cr.count*S.n:r.ropePeople;
+  if(r.leverMode){
+    $('r-mode').textContent=S.n+(S.n===1?' lever':' levers');
+    $('l-load').textContent='Load on each lever tip'; $('l-effort').textContent='Effort at each handle';
+    $('r-load').textContent=(r.Nl/1000).toFixed(1)+' kN ('+(r.Nl/G/1000).toFixed(1)+' t)';
+    $('r-effort').textContent=(r.E/1000).toFixed(2)+' kN ('+Math.round(r.E/G)+' kgf)';
+    $('r-crew').textContent=cr.ok?(cr.count+' per lever, '+total+' total'):('over '+cr.count+' per lever');
+    $('r-stroke').textContent=fr.lifts+' (handle drops '+(S.ratio*S.step).toFixed(1)+' m each)';
+    $('r-ful').textContent=fr.yF.toFixed(2)+' m high, '+Math.round((r.Nl+r.E)/0.64/1000)+' kPa';
+  } else {
+    var ang=Math.atan2(f.u.y,Math.abs(f.u.x))*180/Math.PI;
+    $('r-mode').textContent=f.hold?'front rope holding it back':'rope over an A-frame';
+    $('l-load').textContent=f.hold?'Hold-back rope tension':'Rope tension'; $('l-effort').textContent='Rope angle';
+    $('r-load').textContent=(f.T/1000).toFixed(1)+' kN ('+(f.T/G/1000).toFixed(1)+' t)';
+    $('r-effort').textContent=Math.abs(ang).toFixed(0)+'° '+(ang>=0?'above':'below')+' horizontal';
+    $('r-crew').textContent=r.ropePeople+(f.hold?' holding back':' haulers');
+    $('r-stroke').textContent='levers retired'; $('r-ful').textContent='levers retired';
+  }
+  $('r-log').textContent=ld.len.toFixed(1)+' m, '+Math.round(ld.D*100)+' cm, ~'+Math.round(ld.mass)+' kg';
+  $('r-end').textContent=(k.B.y+S.len*k.sn).toFixed(2)+' m';
+  $('r-up').textContent=Math.max(0,S.len-S.depth).toFixed(1)+' m when upright';
+
+  var pills=[];
+  if(r.leverMode){
+    if(!cr.ok) pills.push(['bad','Not enough room on the handle for the crew']);
+    else pills.push([total<=40?'good':(total<=80?'warn':'bad'),'Crew of '+total+' on '+S.n+(S.n===1?' lever':' levers')]);
+  } else {
+    pills.push([total<=60?'good':(total<=150?'warn':'bad'),(f.hold?'Hold-back crew: ':'Rope crew: ')+total+' people']);
+  }
+  if(S.autoN&&ld.D>S.maxD/100+0.005) pills.push(['bad','Even 12 levers need logs over '+Math.round(ld.D*100)+' cm']);
+  if(S.n*ld.D>W-0.05) pills.push(['warn',S.n+' logs of '+Math.round(ld.D*100)+' cm do not fit side by side under a '+W+' m wide stone']);
+  if(r.leverMode&&S.ratio*S.step>2) pills.push(['warn','Handle drops '+(S.ratio*S.step).toFixed(1)+' m per layer, hard to reach']);
+  if(r.leverMode&&fr.yF>1.5) pills.push([fr.yF>2.5?'bad':'warn','Fulcrum stack '+fr.yF.toFixed(1)+' m tall, unstable']);
+  if(ld.D>0.45) pills.push([ld.D>0.6?'bad':'warn','Log '+Math.round(ld.D*100)+' cm thick at the fulcrum']);
+  if(ld.len>10) pills.push(['warn','Log '+ld.len.toFixed(1)+' m long']);
+  if(S.depth>S.len*0.45) pills.push(['warn','More than 45% of the stone is underground']);
+  if(!r.leverMode&&f.hold) pills.push(['warn','Past its balance point: the stone now tips on its own, so a front rope holds it back']);
+  var box=$('pills'); box.innerHTML='';
+  pills.forEach(function(p){
+    var el=document.createElement('span'); el.className='pill '+p[0];
+    el.appendChild(document.createElement('i')); el.appendChild(document.createTextNode(p[1])); box.appendChild(el);
+  });
+}
+
+/* ---------- chart ---------- */
+function drawChart(cur){
+  var cv=$('chart'), dpr=Math.min(window.devicePixelRatio||1,2), w=cv.clientWidth, h=cv.clientHeight;
+  if(!w||!h) return;
+  cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
+  var g=cv.getContext('2d'); g.setTransform(dpr,0,0,dpr,0,0);
+  var cs=getComputedStyle(document.documentElement), col=function(n){return cs.getPropertyValue(n).trim();};
+  var pad={l:34,r:10,t:10,b:24}, pw=w-pad.l-pad.r, ph=h-pad.t-pad.b;
+  var vals=[], ymax=10;
+  for(var t=0;t<=90;t++){var v=totalPeopleAt(t); vals.push(v); ymax=Math.max(ymax,v);}
+  ymax=Math.ceil(ymax/10)*10;
+  var X=function(t){return pad.l+pw*t/90;}, Yv=function(v){return pad.t+ph*(1-v/ymax);};
+  g.font='11px '+getComputedStyle(document.body).fontFamily; g.fillStyle=col('--muted'); g.strokeStyle=col('--line'); g.lineWidth=1;
+  g.textAlign='right'; g.textBaseline='middle';
+  [0,ymax/2,ymax].forEach(function(v){g.beginPath();g.moveTo(pad.l,Yv(v));g.lineTo(w-pad.r,Yv(v));g.stroke();g.fillText(String(Math.round(v)),pad.l-6,Yv(v));});
+  g.textAlign='center'; g.textBaseline='top';
+  [0,30,60,90].forEach(function(t){g.fillText(t+'°',X(t),h-pad.b+7);});
+  g.beginPath(); g.moveTo(X(0),Yv(0));
+  vals.forEach(function(v,t){g.lineTo(X(t),Yv(v));});
+  g.lineTo(X(90),Yv(0)); g.closePath(); g.globalAlpha=0.14; g.fillStyle=col('--accent'); g.fill(); g.globalAlpha=1;
+  g.beginPath(); vals.forEach(function(v,t){if(t===0)g.moveTo(X(t),Yv(v));else g.lineTo(X(t),Yv(v));});
+  g.strokeStyle=col('--accent'); g.lineWidth=2; g.stroke();
+  g.setLineDash([2,3]); g.strokeStyle=col('--muted'); g.lineWidth=1; g.beginPath(); g.moveTo(X(S.hand),pad.t); g.lineTo(X(S.hand),pad.t+ph); g.stroke(); g.setLineDash([]);
+  g.fillStyle=col('--muted'); g.textAlign='left'; g.textBaseline='top'; g.fillText('rope',X(S.hand)+4,pad.t+2);
+  g.textAlign='right'; g.fillText('levers',X(S.hand)-4,pad.t+2);
+  var tx=X(S.theta);
+  g.setLineDash([4,3]); g.strokeStyle=col('--ink'); g.beginPath(); g.moveTo(tx,pad.t); g.lineTo(tx,pad.t+ph); g.stroke(); g.setLineDash([]);
+  g.fillStyle=col('--accent'); g.beginPath(); g.arc(tx,Yv(cur),4.5,0,Math.PI*2); g.fill();
+  g.strokeStyle=col('--panel'); g.lineWidth=2; g.stroke();
+}
+
+/* ---------- views, resize, buttons ---------- */
+function setView(kind){
+  var b=S.ratio*S.a, maxX=Math.max(S.len-S.depth*0.2,5)+b+0.5, minX=-5.5, cx=(maxX+minX)/2, half=(maxX-minX)/2+1;
+  var D=Math.max(12,half/(Math.tan(camera.fov*Math.PI/360)*Math.min(camera.aspect,1.8))*0.85);
+  controls.target.set(cx,1.2,0);
+  if(kind==='side') camera.position.set(cx,D*0.42,D*0.92);
+  else if(kind==='angled') camera.position.set(cx-D*0.35,D*0.38,D*0.85);
+  else camera.position.set(cx,D*0.95,0.01);
+  controls.update();
+}
+function resize(){
+  var r=stage.getBoundingClientRect(); if(!r.width||!r.height) return;
+  renderer.setSize(r.width,r.height,false); camera.aspect=r.width/r.height; camera.updateProjectionMatrix(); dirty=true;
+}
+new ResizeObserver(resize).observe(stage);
+resize(); setView('side');
+Array.prototype.forEach.call(document.querySelectorAll('[data-view]'),function(b){b.addEventListener('click',function(){setView(b.getAttribute('data-view'));});});
+var playBtn=$('play');
+function playLabel(){playBtn.textContent=playing?'Pause':'Play lift';}
+playBtn.addEventListener('click',function(){ if(!playing && S.theta>=90){S.theta=0; syncControl('theta');} playing=!playing; playLabel(); });
+$('flat').addEventListener('click',function(){playing=false; playLabel(); S.theta=0; syncControl('theta'); dirty=true;});
+$('reset').addEventListener('click',function(){
+  playing=false; playLabel();
+  Object.keys(DEFAULTS).forEach(function(key){S[key]=DEFAULTS[key];});
+  specs.forEach(function(sp){sp.show(); inputs[sp.k].value=S[sp.k];});
+  applyAutoUi(); geoKey=''; cribKey=''; setView('side'); dirty=true;
+});
+
+/* ---------- loop ---------- */
+var last=performance.now();
+function loop(now){
+  requestAnimationFrame(loop);
+  var dt=Math.min(0.05,(now-last)/1000); last=now;
+  if(playing){
+    S.theta=Math.min(90,S.theta+dt*3.5); syncControl('theta'); dirty=true;
+    if(S.theta>=90){playing=false; playLabel();}
+  }
+  Fpeak=peakF();
+  if(S.autoN){ var na=nAutoFor(); if(na!==S.n){S.n=na; syncControl('n'); dirty=true;} }
+  ensureGeo();
+  var r=update();
+  if(dirty){readouts(r); drawChart(r.leverMode?r.cr.count*S.n:r.ropePeople); dirty=false;}
+  controls.update();
+  renderer.render(scene,camera);
+}
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,136 @@
+import { Table } from '@mantine/core';
+import 'katex/dist/katex.min.css';
+import { InlineMath } from 'react-katex';
+
+# Raising a Stonehenge Sarsen with Logs, Rocks and a Crew
+
+<date>16 Dec 2026</date>
+
+How many people does it take to stand a 25-tonne stone upright using only log levers, piles of rock, a dug pit and rope? A small statics model gives an answer: about 34 people on two levers for the first stage, then 200 on a rope that drops to under 100 once the stone passes its balance point. The model below is the whole post in one place, so drag the sliders and see how each choice moves the crew.
+
+<iframe
+  src="/blog/raising-a-stonehenge-sarsen/sarsen-lever-lab.html?v=e572020d"
+  width="100%"
+  height="900"
+  style={{ border: '1px solid #cfd6d2', borderRadius: 12, marginTop: '1rem' }}
+  title="Interactive 3D model of raising a sarsen stone with log levers and a rope"
+></iframe>
+
+*Try it: press Play lift and watch the levers hand over to the rope at 20 degrees. Drop the allowable log stress and the model adds levers. Drag the view to orbit. [Open the model on its own page](/blog/raising-a-stonehenge-sarsen/sarsen-lever-lab.html?v=e572020d) for more room. It is a single HTML file with its own copy of three.js, so it works offline.*
+
+<h2 id="summary">Summary</h2>
+
+The default stone weighs 25 tonnes and measures 5.0 by 1.9 by 1.0 m, with 1.2 m of its length ending up underground. Three results stand out.
+
+- **Levers carry the start.** The stone needs about 100 kN to lift its free end. Two oak logs about 7 m long and 31 cm thick at the fulcrum, each loaded 10 to 1, cut that to 5 kN at each handle. That is 17 people per lever, 34 in all.
+- **Levers stop being practical near 20 degrees.** By then the fulcrum stack has to be about 1.4 m tall, and each lever stroke needs a packing layer under the stone.
+- **The rope stage needs the most people.** With no pulleys, a rope from the top of the stone needs 200 people at 21 degrees, 79 at 45 degrees, and almost none near 59 degrees, where the stone's weight takes over. Holding it back from there takes up to 97.
+
+These are modelling choices, not survey data. I did not check what was available near Stonehenge, how the builders actually did it, or how strong a particular log would be.
+
+## The setup
+
+The stone is a rectangular block, 1.0 m thick and 1.9 m wide, that starts flat on the ground with its butt end over a pit. The pit is 1.2 m deep. Its sloped side lets the butt slide down as the stone tilts. The stone's underside slides over the pit's front edge, and the butt ends up on the pit floor with the stone upright against the back wall.
+
+The model treats that as a rigid body with three forces besides gravity: a push at the front edge, a push where the butt meets the pit, and the lifting force. Contacts have no friction. Three unknowns and three equations (up-down forces, sideways forces, and turning moment) fix the lifting force at every tilt angle.
+
+The pit helps. On flat ground the same stone needs 129 kN to lift its free end. With a 1.2 m pit it is 100 kN, and with a 2.0 m pit it is 90 kN, because the front edge of the pit acts as a pivot partway along the stone.
+
+## Stage 1: levers on rock fulcrums
+
+Each lever is a log resting on a stack of rocks. People hang on the long end and the short end lifts the stone. With a 0.6 m load arm and a 6.0 m effort arm the ratio is 10 to 1, so the force at the handle is one tenth of the load at the tip.
+
+The log has to survive bending. The bending moment at the fulcrum is the load times the load arm, and the thinnest round log that stays under a chosen stress is:
+
+<InlineMath math="d = \sqrt[3]{\dfrac{32\,M}{\pi\,\sigma}}"/>
+
+With 10 MPa allowed (about a quarter of the 40 to 50 MPa I assumed green oak can take before breaking) and two levers, that gives a log 31 cm thick at the fulcrum. It is 6.9 m long and weighs about 300 kg. People are counted along the handle, two per half metre, and each one counts by their distance from the fulcrum, so the people at the far end matter most.
+
+<Table striped highlightOnHover withBorder withColumnBorders>
+  <thead>
+    <tr>
+      <th>Tilt</th>
+      <th>Load at lever tips</th>
+      <th>Per lever</th>
+      <th>Effort per handle</th>
+      <th>People (2 levers)</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>0°</td><td>99.7 kN</td><td>49.8 kN</td><td>4.98 kN</td><td>34</td></tr>
+    <tr><td>10°</td><td>97.4 kN</td><td>48.7 kN</td><td>4.87 kN</td><td>32</td></tr>
+    <tr><td>20°</td><td>92.1 kN</td><td>46.0 kN</td><td>4.60 kN</td><td>30</td></tr>
+  </tbody>
+</Table>
+
+Each stroke lifts the stone end by one packing layer, 0.15 m by default. At 10 to 1 the handle drops 1.5 m per layer, which is about as far as people can reach. After each stroke a crew slides a timber or flat rock under the stone and the fulcrum stack is raised to match.
+
+## Why the levers stop
+
+Two things end the lever stage. First, the fulcrum stack has to rise almost as fast as the stone's end, so at 20 degrees it is already 1.4 m of loose rock, and the model warns when it passes 1.5 m. Second, the handle drop is the lever ratio times the layer height. A 20 to 1 ratio cuts the crew to about a third (12 people instead of 34) but drops the handle 3 m per layer, which is too far to reach.
+
+You can push the hand-over angle up with the slider. At 45 degrees the lever tip is 2.7 m up. The load there is lower, 58 kN, but the stack would be about 2.6 m of loose rock, too tall to trust.
+
+## Stage 2: a rope over an A-frame
+
+After the hand-over the model runs one rope from the top of the stone over an A-frame to a crew hauling on the ground. There are no pulleys and no friction, so the crew pulls with the full tension at 450 N per person.
+
+<Table striped highlightOnHover withBorder withColumnBorders>
+  <thead>
+    <tr>
+      <th>Tilt</th>
+      <th>Rope</th>
+      <th>Tension</th>
+      <th>People</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>21°</td><td>pull</td><td>90.5 kN</td><td>202</td></tr>
+    <tr><td>30°</td><td>pull</td><td>70.3 kN</td><td>157</td></tr>
+    <tr><td>45°</td><td>pull</td><td>35.4 kN</td><td>79</td></tr>
+    <tr><td>55°</td><td>pull</td><td>10.3 kN</td><td>23</td></tr>
+    <tr><td>60°</td><td>hold back</td><td>3.0 kN</td><td>7</td></tr>
+    <tr><td>70°</td><td>hold back</td><td>28.4 kN</td><td>64</td></tr>
+    <tr><td>80°</td><td>hold back</td><td>43.4 kN</td><td>97</td></tr>
+    <tr><td>90°</td><td>hold back</td><td>36.2 kN</td><td>81</td></tr>
+  </tbody>
+</Table>
+
+The stone passes its balance point at about 59 degrees. Beyond that its weight pulls it over toward the back of the pit, so the model swaps in a rope from the top of the stone to an anchor in front, and the crew holds the stone back as it settles upright. The most that rope has to hold is 43 kN near 80 degrees.
+
+The big number is the first half of this stage. The stone is still low, so a rope from its top has a poor angle and a short turning arm. A block and tackle with a 4 to 1 advantage would cut those crews to a quarter, before friction. A longer lever stage would too, but see above for why that is hard.
+
+## How many logs, and how thick
+
+The lever count is automatic by default. The model finds the thickest log you say you can find (35 cm by default), and adds levers until each one stays under that.
+
+<Table striped highlightOnHover withBorder withColumnBorders>
+  <thead>
+    <tr>
+      <th>Case</th>
+      <th>Levers</th>
+      <th>Log thickness</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr><td>Default: 25 t, 10 MPa, 35 cm limit</td><td>2</td><td>31 cm</td></tr>
+    <tr><td>Weaker wood, 3 MPa</td><td>5</td><td>34 cm</td></tr>
+    <tr><td>Only 25 cm logs available</td><td>4</td><td>25 cm</td></tr>
+    <tr><td>40 t, 6 m stone</td><td>3</td><td>32 cm</td></tr>
+  </tbody>
+</Table>
+
+More levers do not change the total crew much. They split the same load across more logs. Up to about 5 levers the logs still fit side by side under a 1.9 m wide stone. Past that the model warns that they overlap.
+
+## What the model leaves out
+
+- **Friction.** Contacts are frictionless and the rope is ideal. Real stones would drag and need more effort.
+- **Dynamic loads.** A crew heaving in unison puts more on a log than the steady figure. Spare logs would be needed, and a knot near the fulcrum can cut a log's strength a lot.
+- **Soft ground.** A fulcrum pad of 0.8 by 0.8 m under the 55 kN a lever carries (load plus effort) presses on the ground at about 86 kPa. I expect that to be fine on firm ground and not on wet soil, but I have not checked it against real soil data.
+- **Real shapes.** Sarsens are not boxes, so the centre of mass and the contact points will be off.
+- **Rope and frame.** Rope stretch, the A-frame's strength and where the crew can stand are not checked.
+- **The builders' method.** None of this says how Stonehenge was actually built. It only says how many people a given set of choices would need.
+
+## Using the model
+
+The model is one self-contained HTML file in this site, with its own copy of [three.js](https://threejs.org) (MIT licence, included alongside it). Sliders set stone mass and length, pit depth, tilt, lever ratio, load arm, the hand-over angle, the thickest log, layer height, force per person and the allowable stress in the wood. **Reset all** returns everything to the defaults. The amber and red pills along the bottom flag settings that stop being realistic, and the chart in the side panel shows the crew needed at every tilt.

@@ -5,9 +5,16 @@
     <link>https://ad-absurdum.me</link>
     <description>So many ideas so little time</description>
     <language>en-us</language>
-    <lastBuildDate>Sat, 05 Dec 2026 22:38:12 +0530</lastBuildDate>
+    <lastBuildDate>Wed, 16 Dec 2026 20:11:54 +0530</lastBuildDate>
     <ttl>1440</ttl>
     <atom:link href="https://ad-absurdum.me/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Raising a Stonehenge Sarsen with Logs, Rocks and a Crew</title>
+      <link>https://ad-absurdum.me/blog/raising-a-stonehenge-sarsen</link>
+      <guid>https://ad-absurdum.me/blog/raising-a-stonehenge-sarsen</guid>
+      <pubDate>Wed, 16 Dec 2026 00:00:00 +0530</pubDate>
+      <description>How many people does it take to stand a 25-tonne stone upright using only log levers, piles of rock, a dug pit and rope? A small statics model gives an answer: about 34 people on two levers for the first stage, then 200 on a rope that drops to under 100 once the stone passes its balance point. Th...</description>
+    </item>
     <item>
       <title>Sheet-Metal Wind Turbine with the Rotor as the Flywheel Battery</title>
       <link>https://ad-absurdum.me/blog/sheet-metal-flywheel-turbine</link>

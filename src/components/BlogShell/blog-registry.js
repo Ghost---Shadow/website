@@ -2,6 +2,12 @@ import React from 'react';
 
 export const blogRegistry = [
   {
+    slug: 'raising-a-stonehenge-sarsen',
+    title: 'Raising a Stonehenge Sarsen with Logs, Rocks and a Crew',
+    component: React.lazy(() => import('../../blog/raising-a-stonehenge-sarsen/index.mdx')),
+    date: '16 Dec 2026',
+  },
+  {
     slug: 'sheet-metal-flywheel-turbine',
     title: 'Sheet-Metal Wind Turbine with the Rotor as the Flywheel Battery',
     component: React.lazy(() => import('../../blog/sheet-metal-flywheel-turbine/index.mdx')),
