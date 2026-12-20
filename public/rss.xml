@@ -5,9 +5,16 @@
     <link>https://ad-absurdum.me</link>
     <description>So many ideas so little time</description>
     <language>en-us</language>
-    <lastBuildDate>Wed, 16 Dec 2026 20:11:54 +0530</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 11:42:44 +0530</lastBuildDate>
     <ttl>1440</ttl>
     <atom:link href="https://ad-absurdum.me/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Head CPR: vibrating head massagers may ease stress headaches by moving blood through tired muscles</title>
+      <link>https://ad-absurdum.me/blog/head-cpr-vibrating-head-massagers</link>
+      <guid>https://ad-absurdum.me/blog/head-cpr-vibrating-head-massagers</guid>
+      <pubDate>Sun, 20 Dec 2026 00:00:00 +0530</pubDate>
+      <description>The usual explanation for why a head massager helps (&quot;it relaxes the muscles&quot;) is pretty vague. If this conjecture is right, a vibrating massager does something closer to a tiny pump than a rub. It shakes blood and waste products through the cramped, oxygen-hungry muscles of the scalp, jaw and ne...</description>
+    </item>
     <item>
       <title>Raising a Stonehenge Sarsen with Logs, Rocks and a Crew</title>
       <link>https://ad-absurdum.me/blog/raising-a-stonehenge-sarsen</link>
@@ -30,18 +37,18 @@
       <description>This post describes an idea that I have not built. It is the written version of the slides.</description>
     </item>
     <item>
-      <title>InSQuaD: Picking In-Context Examples That Are Relevant and Diverse</title>
-      <link>https://ad-absurdum.me/blog/insquad</link>
-      <guid>https://ad-absurdum.me/blog/insquad</guid>
-      <pubDate>Tue, 10 Nov 2026 00:00:00 +0530</pubDate>
-      <description>InSQuaD is a paper by Anay Majee, Rishabh Iyer and me at The University of Texas at Dallas. It was published at ICDM 2025. This post explains it for a reader who knows what an LLM prompt is, but not what submodularity is. The slides are public. The paper is on arXiv (the arXiv version is the long...</description>
-    </item>
-    <item>
       <title>The Squiggly Line Theorem: An Idea and What the Test Found</title>
       <link>https://ad-absurdum.me/blog/squiggly-line-conjecture</link>
       <guid>https://ad-absurdum.me/blog/squiggly-line-conjecture</guid>
       <pubDate>Tue, 10 Nov 2026 00:00:00 +0530</pubDate>
       <description>I had an idea about why large networks learn fast. In 2026 I tested it properly. There is also a slide version.</description>
+    </item>
+    <item>
+      <title>InSQuaD: Picking In-Context Examples That Are Relevant and Diverse</title>
+      <link>https://ad-absurdum.me/blog/insquad</link>
+      <guid>https://ad-absurdum.me/blog/insquad</guid>
+      <pubDate>Tue, 10 Nov 2026 00:00:00 +0530</pubDate>
+      <description>InSQuaD is a paper by Anay Majee, Rishabh Iyer and me at The University of Texas at Dallas. It was published at ICDM 2025. This post explains it for a reader who knows what an LLM prompt is, but not what submodularity is. The slides are public. The paper is on arXiv (the arXiv version is the long...</description>
     </item>
     <item>
       <title>Appeasing the Machine Spirit: RLHF in In-Context Learning</title>

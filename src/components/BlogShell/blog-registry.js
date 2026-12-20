@@ -2,6 +2,12 @@ import React from 'react';
 
 export const blogRegistry = [
   {
+    slug: 'head-cpr-vibrating-head-massagers',
+    title: 'Head CPR: vibrating head massagers may ease stress headaches by moving blood through tired muscles',
+    component: React.lazy(() => import('../../blog/head-cpr-vibrating-head-massagers/index.mdx')),
+    date: '20 Dec 2026',
+  },
+  {
     slug: 'raising-a-stonehenge-sarsen',
     title: 'Raising a Stonehenge Sarsen with Logs, Rocks and a Crew',
     component: React.lazy(() => import('../../blog/raising-a-stonehenge-sarsen/index.mdx')),
@@ -20,15 +26,15 @@ export const blogRegistry = [
     date: '10 Nov 2026',
   },
   {
-    slug: 'insquad',
-    title: 'InSQuaD: Picking In-Context Examples That Are Relevant and Diverse',
-    component: React.lazy(() => import('../../blog/insquad/index.mdx')),
-    date: '10 Nov 2026',
-  },
-  {
     slug: 'squiggly-line-conjecture',
     title: 'The Squiggly Line Theorem: An Idea and What the Test Found',
     component: React.lazy(() => import('../../blog/squiggly-line-conjecture/index.mdx')),
+    date: '10 Nov 2026',
+  },
+  {
+    slug: 'insquad',
+    title: 'InSQuaD: Picking In-Context Examples That Are Relevant and Diverse',
+    component: React.lazy(() => import('../../blog/insquad/index.mdx')),
     date: '10 Nov 2026',
   },
   {
