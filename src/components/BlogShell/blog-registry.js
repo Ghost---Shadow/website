@@ -2,6 +2,12 @@ import React from 'react';
 
 export const blogRegistry = [
   {
+    slug: 'lunar-mars-exosuit',
+    title: 'A Suit That Squeezes You Like Earth\'s Gravity, for the Moon and Mars',
+    component: React.lazy(() => import('../../blog/lunar-mars-exosuit/index.mdx')),
+    date: '25 Dec 2026',
+  },
+  {
     slug: 'nepal-flood-simulation',
     title: 'Simulating the 2026 Nepal Flood, and the Same Collapse in Other Himalayan Valleys',
     component: React.lazy(() => import('../../blog/nepal-flood-simulation/index.mdx')),
@@ -32,15 +38,15 @@ export const blogRegistry = [
     date: '10 Nov 2026',
   },
   {
-    slug: 'squiggly-line-conjecture',
-    title: 'The Squiggly Line Theorem: An Idea and What the Test Found',
-    component: React.lazy(() => import('../../blog/squiggly-line-conjecture/index.mdx')),
-    date: '10 Nov 2026',
-  },
-  {
     slug: 'insquad',
     title: 'InSQuaD: Picking In-Context Examples That Are Relevant and Diverse',
     component: React.lazy(() => import('../../blog/insquad/index.mdx')),
+    date: '10 Nov 2026',
+  },
+  {
+    slug: 'squiggly-line-conjecture',
+    title: 'The Squiggly Line Theorem: An Idea and What the Test Found',
+    component: React.lazy(() => import('../../blog/squiggly-line-conjecture/index.mdx')),
     date: '10 Nov 2026',
   },
   {

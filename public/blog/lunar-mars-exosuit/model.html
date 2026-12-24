@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravity suit, 3D model</title>
+<style>
+:root{--bg:#e6ecef;--panel:#ffffff;--ink:#13202a;--line:#cdd7dd;--accent:#e2592b;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#1a242b;--panel:#151d23;--ink:#e4ecf0;--line:#2a3741;color-scheme:dark}}
+html,body{height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:14px/1.45 "IBM Plex Sans",system-ui,sans-serif}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#c:active{cursor:grabbing}
+.bar{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:6px;pointer-events:none}
+.bar>*{pointer-events:auto}
+.top{top:12px}.bottom{bottom:12px}
+button,.chk{font:500 13px/1.4 inherit;font-family:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover,.chk:hover{border-color:var(--accent)}
+button:focus-visible,.chk:focus-within{outline:2px solid var(--accent);outline-offset:2px}
+.chk{display:inline-flex;gap:7px;align-items:center}.chk input{margin:0;accent-color:var(--accent)}
+#msg{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:24px;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="c" aria-label="3D model of a googly-eyed mannequin wearing the gravity suit. Drag to turn, scroll or pinch to zoom."></canvas>
+<div class="bar top" role="group" aria-label="Views">
+  <button type="button" data-v="face">Face</button><button type="button" data-v="front">Front</button><button type="button" data-v="back">Back</button><button type="button" data-v="belt">Belt and button</button>
+</div>
+<div class="bar bottom" role="group" aria-label="Show or hide">
+  <label class="chk"><input type="checkbox" data-l="suit" checked>Suit</label><label class="chk"><input type="checkbox" data-l="clothes" checked>Clothes</label><label class="chk"><input type="checkbox" data-l="hat">Hard hat</label>
+</div>
+<div id="msg">Loading the 3D model…</div>
+<script src="three.min.js"></script>
+<script src="OrbitControls.js"></script>
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s), canvas = $('#c'), msg = $('#msg');
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let renderer;
+  try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); }
+  catch (e) { msg.textContent = 'This browser can\u2019t show the 3D model.'; return; }
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 20, 20000), ctl = new THREE.OrbitControls(cam, canvas);
+  ctl.enableDamping = true;
+  // inside a page, let the reader scroll past: the wheel zooms only after a click, and an up or down swipe scrolls
+  if (self !== top) { canvas.style.touchAction = 'pan-y'; ctl.enableZoom = false; canvas.addEventListener('pointerdown', () => { ctl.enableZoom = true; }); canvas.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') ctl.enableZoom = false; }); }
+  ctl.minDistance = 250; ctl.maxDistance = 7000;
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x8a949b, 0.72));
+  [[-1500, 3500, 3000, 0.55], [2500, 1500, 1500, 0.25], [0, 2500, -3000, 0.3]].forEach(([x, y, z, i]) => { const l = new THREE.DirectionalLight(0xffffff, i); l.position.set(x, y, z); scene.add(l); });
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(620, 64), new THREE.MeshBasicMaterial({ color: 0x8a98a2, transparent: true, opacity: 0.25 }));
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -1; scene.add(floor);
+  // the model is in millimetres with z up and the front toward -y
+  const root = new THREE.Group(); root.rotation.x = -Math.PI / 2; scene.add(root);
+  const layers = {}; ['guy', 'clothes', 'suit', 'hat'].forEach((n) => { layers[n] = new THREE.Group(); root.add(layers[n]); });
+  layers.hat.position.set(400, -130, 1743.6); layers.hat.visible = false;
+  const V = { face: [[70, 1712, 640], [0, 1685, 60]], front: [[1500, 1250, 4000], [0, 900, 0]], back: [[-1500, 1300, -4000], [0, 900, 0]], belt: [[260, 1230, 1350], [0, 1060, 90]] };
+  const pos = (v) => { const t = new THREE.Vector3(...V[v][1]), p = new THREE.Vector3(...V[v][0]), a = innerWidth / innerHeight; if (a < 0.8 && v !== 'face') p.sub(t).multiplyScalar(0.8 / a).add(t); return [p, t]; };
+  let move = null;
+  const go = (v, ms) => { const [p, t] = pos(v); if (still || !ms) { cam.position.copy(p); ctl.target.copy(t); move = null; } else move = { a: cam.position.clone(), b: p, c: ctl.target.clone(), d: t, s: performance.now(), ms }; };
+  const size = () => { renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); renderer.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); };
+  addEventListener('resize', size); size(); go(still ? 'front' : 'face', 0);
+  document.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => go(b.dataset.v, 800)));
+  document.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('change', () => { layers[b.dataset.l].visible = b.checked; }));
+  let touched = false; ctl.addEventListener('start', () => { move = null; touched = true; });
+  const v = '?v=1';
+  Promise.all([fetch('suit.json' + v).then((r) => { if (!r.ok) throw 0; return r.json(); }), fetch('suit.bin' + v).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })]).then(([m, b]) => {
+    m.parts.forEach((p) => {
+      const g = new THREE.BufferGeometry(), s = m.scale, q = new Uint16Array(b, p.pos, p.verts * 3), f = new Float32Array(p.verts * 3);
+      for (let i = 0; i < f.length; i += 1) f[i] = q[i] * s + m.origin[i % 3];
+      g.setAttribute('position', new THREE.BufferAttribute(f, 3));
+      g.setAttribute('normal', new THREE.InterleavedBufferAttribute(new THREE.InterleavedBuffer(new Int8Array(b, p.nor, p.verts * 4), 4), 3, 0, true));
+      g.setIndex(new THREE.BufferAttribute(new Uint32Array(b, p.idx, p.tris * 3), 1));
+      layers[p.layer].add(new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: new THREE.Color(p.color).convertSRGBToLinear(), roughness: 0.65, metalness: 0.05, side: THREE.DoubleSide })));
+    });
+    msg.remove();
+    // say hello with the face, then step back
+    if (!still) setTimeout(() => { if (!touched && !move) go('front', 900); }, 1100);
+  }).catch(() => { msg.textContent = 'The 3D model didn\u2019t load. Try reloading the page.'; });
+  const frame = (now) => {
+    if (move) { const u = Math.min(1, (now - move.s) / move.ms), e = 1 - (1 - u) ** 3; cam.position.lerpVectors(move.a, move.b, Math.max(0, e)); ctl.target.lerpVectors(move.c, move.d, Math.max(0, e)); if (u >= 1) move = null; }
+    ctl.update(); renderer.render(scene, cam); requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

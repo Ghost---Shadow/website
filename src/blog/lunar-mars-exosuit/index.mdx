@@ -1,0 +1,116 @@
+import { Table } from '@mantine/core';
+import PutOnGif from './how-to-put-on.gif';
+import TakeOffGif from './how-to-take-off.gif';
+import ToiletGif from './how-to-toilet.gif';
+import MovesGif from './how-to-common-moves.gif';
+import DayGif from './miners-day.gif';
+
+# A Suit That Squeezes You Like Earth's Gravity, for the Moon and Mars
+
+<date>25 Dec 2026</date>
+
+On the Moon you weigh a sixth of what you weigh on Earth, and your skeleton notices. I wanted an exoskeleton with one job: press on the joints and bones about as hard as Earth's gravity does, then stop using power. I designed one with Claude, and most of what I learned came from finding out what was wrong with it.
+
+**This is a concept. Nothing has been built or worn, and every number here is a computer estimate. Please don't build one and put it on.** It has strong springs that pull on your spine.
+
+<iframe
+  src="/blog/lunar-mars-exosuit/model.html?v=1"
+  width="100%"
+  height="720"
+  style={{ border: '1px solid #cfd6d2', borderRadius: 12, marginTop: '1rem' }}
+  title="Interactive 3D model of the gravity suit on a googly-eyed mannequin"
+></iframe>
+
+*Drag to turn it, click it once and scroll to zoom, and untick the suit or the clothes to see what is underneath. [Open the model on its own page](/blog/lunar-mars-exosuit/model.html?v=1) for more room.*
+
+## How it works
+
+Most exoskeletons carry load for you. This one does the opposite. Lines run from a hip belt up over the shoulders and down to the boots, and they pull both ends toward the middle. Your skeleton is the strut that gets squeezed.
+
+- **Motors wind springs, then switch off.** Four small winders on the belt tighten the lines. A worm gear and a brake lock them, so holding the load takes no motor power. The electronics still sip a little.
+- **The lines run close to the middle of each joint,** so they press on the bones without trying to bend your knees or hips.
+- **The head gets a cap and the arms get cuffs,** on small springs with no motors at all.
+
+The whole suit comes to about 10.6 kg, which weighs as much on Mars as 4 kg does here.
+
+The idea of loading the body with a garment is not new. MIT's [Gravity Loading Countermeasure Skinsuit](https://dspace.mit.edu/handle/1721.1/155615) does it with elastic fabric.
+
+## Getting in and out
+
+<p align="center"><img src={PutOnGif} alt="Animation of a googly-eyed mannequin stepping into the pants and boots, closing the leg bands and belt, adding the shirt, cap and cuffs, and pressing the button to wind up" width="720" style={{ maxWidth: '100%' }} loading="lazy" /></p>
+
+*Putting it on. The red spacesuit is just there for moral support.*
+
+<p align="center"><img src={TakeOffGif} alt="Animation of the mannequin taking the suit off in the normal order, then the emergency version with one pull on the belt handle" width="720" style={{ maxWidth: '100%' }} loading="lazy" /></p>
+
+*Taking it off, first normally and then the emergency way.*
+
+One button on the belt loosens every motorised line in about 1 to 3 seconds. It is mechanical, so it is meant to work with a dead battery. Press it again once you are standing and the motors wind the lines back up. Pulling the handle below it also opens the belt, for getting out fast or for CPR.
+
+## The toilet problem
+
+My rule was that you have to be seated within five seconds of walking in. The first version could not manage it, because the straps ran exactly where you sit. Another had a clever panel that opened under you, which only works if you give up underwear.
+
+The answer was boring. The suit now fixes to your clothes only from mid-thigh down, so ordinary pants and underwear pull down the ordinary way.
+
+<p align="center"><img src={ToiletGif} alt="Animation of the mannequin walking into a toilet, pressing the button, lowering its pants and sitting down, with a clock on screen" width="720" style={{ maxWidth: '100%' }} loading="lazy" /></p>
+
+*Press, pants down, sit: about 4.8 seconds on paper. Only a person with a stopwatch can prove it.*
+
+## Weaker than your bones, on purpose
+
+In [Metal Gear Solid V](https://gamingbolt.com/metal-gear-solid-5-the-phantom-pain-15-most-shocking-and-disturbing-moments/14), someone takes over the controls of a man's powered legs and turns them against him. I wanted a suit where that could not happen. No motor here bends a joint. There is no radio. And a small metal link in each main line is meant to snap before a bone does, whatever the software says.
+
+Getting that right took several tries, and the spine was the hard part:
+
+1. I first compared the pull with *average* weak bones. The weakest in [a collection of 1,192 lower-back strength tests](https://pmc.ncbi.nlm.nih.gov/articles/PMC5962898) broke at 600 N, below my limit.
+2. Then it turned out the lines pull slightly in front of the spine, so your back muscles fight them and add to the squeeze. The real load was far higher than I had written down.
+3. Then I noticed I was judging the middle of the back by lower-back bones. In [one small study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8996654), mid-back bones averaged only about 80% as strong.
+
+Each time the pull came down. This is where it ended up, for an 80 kg person on the Moon:
+
+<Table striped highlightOnHover withBorder withColumnBorders>
+  <thead>
+    <tr><th>Squeeze on the mid-back</th><th>Force</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Normal use</td><td style={{ whiteSpace: 'nowrap' }}>about 330 N</td></tr>
+    <tr><td>Most it can reach before the metal link snaps</td><td style={{ whiteSpace: 'nowrap' }}>about 440 N</td></tr>
+    <tr><td>Weakest mid-back bone, estimated</td><td style={{ whiteSpace: 'nowrap' }}>about 475 N</td></tr>
+  </tbody>
+</Table>
+
+So the link snaps before the bone does, but only on paper. Your own upper body adds roughly 45 N on the Moon and 100 N on Mars, and that uses up the margin just by standing. For the very weakest spines, **the link does not do what I asked for**. Most healthy adults are far stronger than that, but nobody should wear something like this without a bone scan. The caution also has a price: averaged along the spine, the suit gives back only about 70% of the missing load on the Moon, and about 94% on Mars.
+
+I also asked what happens if a strap tears. In an early version one loose end carried 3.75 J, and the head strap could whip past your face at 18 m/s. With brakes, sleeves and backing tapes, no loose end should now carry more than half a joule or reach your eyes, face, throat or groin. A torn one behind the thigh would still slap you.
+
+## Can you live in it?
+
+<p align="center"><img src={MovesGif} alt="Animation of the mannequin walking, climbing stairs, squatting, picking a dropped wallet off the floor, reaching up, sitting, lying down and looking around in a hard hat" width="720" style={{ maxWidth: '100%' }} loading="lazy" /></p>
+
+*Everyday moves, including the dropped wallet test. To reach the floor you have to loosen the suit and open the belt first. The "no hard part hits another" label is only true with the legs parallel: see below.*
+
+Then I ran it through a full day as an excavator operator on Mars and checked every stage against the model, like an integration test.
+
+<p align="center"><img src={DayGif} alt="Animation of a miner's day on Mars in the suit, from dressing at 06:30 to bed at 21:30, with pass and fail labels on each stage" width="720" style={{ maxWidth: '100%' }} loading="lazy" /></p>
+
+*A miner's day on Mars: 30 checks passed, 4 failed, and 9 could not be tested this way. A later review found more problems, listed below.*
+
+The most useful result was not a pass or a fail. An operator sits most of the day with the suit loose, so it gave full load for only 2.75 hours. The better fix may be working from the hab: drive the excavator remotely, standing at a console, with the suit tight all shift.
+
+## What is still wrong with it
+
+- **It may not help bones at all.** Bone responds to changing loads. [Steady pressure does not build new bone](https://pmc.ncbi.nlm.nih.gov/articles/PMC3743123), and [a mouse study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6524670) found that a steady squeeze blunted the response to exercise. This is the biggest open question, and the suit does not replace a workout.
+- **You could trip over it.** People walk with their feet closer together than my mannequin does. At a normal step width the inner leg frames would hit each other. The checks missed it because the model's legs only swing forward and back.
+- **The belt doesn't fit.** The pads are flat walls with about a centimetre of air behind them, so the belt would slide, tip and press in a few spots. Even with a perfect fit it presses harder than the 10 kPa I was aiming for.
+- **It could burn.** The padding is ordinary foam and the cap and straps are nylon. Crews on the Moon and Mars are [expected to breathe oxygen-rich air](https://nasa.gov/centers-and-facilities/nesc/tb-26-04-webbings-for-use-in-elevated-oxygen-environments), where standard nylon webbing fails the fire tests.
+- **It comes in one size.** The leg frames only line up with the knees of someone about 178 cm tall.
+- **The battery is not specified properly.** It needs a certified pack with its own charger, and the winders on the belly need padded covers.
+- **Some moves still fall short.** You can't fully kneel, and the chest is not wide open for CPR until the shirt is.
+- **The button's logic is only written down.** There is no circuit or software yet.
+
+If I took it further, the next step would be a mannequin, an engineer who does this for a living, and a lot of deliberately snapped straps.
+
+*Full design, with the build notes and every check: [Gravity loading exoskeleton on Claude](https://claude.ai/artifact/NJZYySgzW5ceqAeB4LNd73)*
+
+*Original conversation: [claude.ai/share/7f03d9bd-f2ef-4a80-8303-6c6f408bf8b6](https://claude.ai/share/7f03d9bd-f2ef-4a80-8303-6c6f408bf8b6)*

@@ -5,9 +5,16 @@
     <link>https://ad-absurdum.me</link>
     <description>So many ideas so little time</description>
     <language>en-us</language>
-    <lastBuildDate>Thu, 24 Dec 2026 18:13:02 +0530</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 01:53:34 +0530</lastBuildDate>
     <ttl>1440</ttl>
     <atom:link href="https://ad-absurdum.me/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>A Suit That Squeezes You Like Earth&apos;s Gravity, for the Moon and Mars</title>
+      <link>https://ad-absurdum.me/blog/lunar-mars-exosuit</link>
+      <guid>https://ad-absurdum.me/blog/lunar-mars-exosuit</guid>
+      <pubDate>Fri, 25 Dec 2026 00:00:00 +0530</pubDate>
+      <description>On the Moon you weigh a sixth of what you weigh on Earth, and your skeleton notices. I wanted an exoskeleton with one job: press on the joints and bones about as hard as Earth&apos;s gravity does, then stop using power. I designed one with Claude, and most of what I learned came from finding out what ...</description>
+    </item>
     <item>
       <title>Simulating the 2026 Nepal Flood, and the Same Collapse in Other Himalayan Valleys</title>
       <link>https://ad-absurdum.me/blog/nepal-flood-simulation</link>
@@ -44,18 +51,18 @@
       <description>This post describes an idea that I have not built. It is the written version of the slides.</description>
     </item>
     <item>
-      <title>The Squiggly Line Theorem: An Idea and What the Test Found</title>
-      <link>https://ad-absurdum.me/blog/squiggly-line-conjecture</link>
-      <guid>https://ad-absurdum.me/blog/squiggly-line-conjecture</guid>
-      <pubDate>Tue, 10 Nov 2026 00:00:00 +0530</pubDate>
-      <description>I had an idea about why large networks learn fast. In 2026 I tested it properly. There is also a slide version.</description>
-    </item>
-    <item>
       <title>InSQuaD: Picking In-Context Examples That Are Relevant and Diverse</title>
       <link>https://ad-absurdum.me/blog/insquad</link>
       <guid>https://ad-absurdum.me/blog/insquad</guid>
       <pubDate>Tue, 10 Nov 2026 00:00:00 +0530</pubDate>
       <description>InSQuaD is a paper by Anay Majee, Rishabh Iyer and me at The University of Texas at Dallas. It was published at ICDM 2025. This post explains it for a reader who knows what an LLM prompt is, but not what submodularity is. The slides are public. The paper is on arXiv (the arXiv version is the long...</description>
+    </item>
+    <item>
+      <title>The Squiggly Line Theorem: An Idea and What the Test Found</title>
+      <link>https://ad-absurdum.me/blog/squiggly-line-conjecture</link>
+      <guid>https://ad-absurdum.me/blog/squiggly-line-conjecture</guid>
+      <pubDate>Tue, 10 Nov 2026 00:00:00 +0530</pubDate>
+      <description>I had an idea about why large networks learn fast. In 2026 I tested it properly. There is also a slide version.</description>
     </item>
     <item>
       <title>Appeasing the Machine Spirit: RLHF in In-Context Learning</title>
