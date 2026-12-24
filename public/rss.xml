@@ -5,9 +5,16 @@
     <link>https://ad-absurdum.me</link>
     <description>So many ideas so little time</description>
     <language>en-us</language>
-    <lastBuildDate>Sun, 20 Dec 2026 11:42:44 +0530</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 18:13:02 +0530</lastBuildDate>
     <ttl>1440</ttl>
     <atom:link href="https://ad-absurdum.me/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Simulating the 2026 Nepal Flood, and the Same Collapse in Other Himalayan Valleys</title>
+      <link>https://ad-absurdum.me/blog/nepal-flood-simulation</link>
+      <guid>https://ad-absurdum.me/blog/nepal-flood-simulation</guid>
+      <pubDate>Thu, 24 Dec 2026 00:00:00 +0530</pubDate>
+      <description>On 26 August 2026 a mountainside in Nepal fell into a river and became a flood that killed thousands of people. I built a simulation of that flood with Claude, checked it against what was recorded, and then ran the same collapse in 50 other Himalayan valleys to see where the most people live in t...</description>
+    </item>
     <item>
       <title>Head CPR: vibrating head massagers may ease stress headaches by moving blood through tired muscles</title>
       <link>https://ad-absurdum.me/blog/head-cpr-vibrating-head-massagers</link>

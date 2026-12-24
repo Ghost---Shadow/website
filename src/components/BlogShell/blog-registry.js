@@ -2,6 +2,12 @@ import React from 'react';
 
 export const blogRegistry = [
   {
+    slug: 'nepal-flood-simulation',
+    title: 'Simulating the 2026 Nepal Flood, and the Same Collapse in Other Himalayan Valleys',
+    component: React.lazy(() => import('../../blog/nepal-flood-simulation/index.mdx')),
+    date: '24 Dec 2026',
+  },
+  {
     slug: 'head-cpr-vibrating-head-massagers',
     title: 'Head CPR: vibrating head massagers may ease stress headaches by moving blood through tired muscles',
     component: React.lazy(() => import('../../blog/head-cpr-vibrating-head-massagers/index.mdx')),

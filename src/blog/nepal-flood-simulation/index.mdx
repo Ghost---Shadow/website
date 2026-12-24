@@ -1,0 +1,122 @@
+import { Table } from '@mantine/core';
+import ModelCheckPng from './model-check.png';
+import ValleyRankingPng from './valley-ranking.png';
+
+# Simulating the 2026 Nepal Flood, and the Same Collapse in Other Himalayan Valleys
+
+<date>24 Dec 2026</date>
+
+On 26 August 2026 a mountainside in Nepal fell into a river and became a flood that killed thousands of people. I built a simulation of that flood with Claude, checked it against what was recorded, and then ran the same collapse in 50 other Himalayan valleys to see where the most people live in the way.
+
+**This ranks consequences, not likelihood.** Nothing here says that any of these slopes is about to fail, and it is not a warning or an evacuation guide.
+
+<iframe
+  src="/blog/nepal-flood-simulation/flood-simulation.html?v=c0b95755"
+  width="100%"
+  height="760"
+  style={{ border: '1px solid #cfd6d2', borderRadius: 12, marginTop: '1rem' }}
+  title="Interactive simulation of the 2026 Trishuli flood and the same collapse in eight other valleys"
+></iframe>
+
+*Try it: press Play to watch the 2026 flood, then pick another valley and compare how fast it reaches people. Motion between saved frames is smoothed. [Open the simulation on its own page](/blog/nepal-flood-simulation/flood-simulation.html?v=c0b95755) for more room.*
+
+## Summary
+
+- **The model gets the timing of the real flood right for its first 75 km.** It puts the flood at Trishuli Bazar after about 51 minutes. The recorded window is 48 to 68 minutes, and I had not used that station to tune the model.
+- **The most exposed valleys are in India.** With the same collapse, the Beas (Manali to Kullu), Uttarkashi and Parvati valleys have the most residents in the way. Jumla ranks highest in Nepal.
+- **The counts are not casualty estimates.** The same method finds only about 1,600 residents in the zone the 2026 flood covered, but [Nepal's official toll stood at 4,568](https://www.aljazeera.com/news/2026/12/24/death-toll-from-nepal-flood-disaster-rises-to-4568) on 24 December 2026.
+
+## What happened
+
+Rain did not cause this flood. [About 103 million m³ of rock and ice](https://link.springer.com/article/10.1007/s11629-026-1482-y) broke off the north side of Langtang Lirung at 08:37. It broke up as it fell, picked up water, and ran down the Lhende Khola as a debris flow. It reached the border crossing at Gyirong and Rasuwagadhi in under eight minutes, then carried on down the Trishuli.
+
+That speed is what made it so deadly. The first text alerts went out at about 09:15, after the flood had already passed Syabrubesi.
+
+## How the simulation works
+
+The model follows the river using valley cross-sections cut from 30 m satellite terrain. Friction starts high, while the flow is full of boulders, and eases as they settle out. I tried 1,600 combinations of settings and kept the 120 that matched the recorded arrival times at three places. The spread between runs gives the ranges below.
+
+## Does it match reality?
+
+<Table striped highlightOnHover withBorder withColumnBorders>
+  <thead>
+    <tr><th>Check</th><th>Model</th><th>Observed</th><th>Used to tune?</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Border port arrival</td><td>7.6 min</td><td>7.7 min</td><td>Yes</td></tr>
+    <tr><td>Syabrubesi arrival</td><td>16 min</td><td>10 to 23 min</td><td>Yes</td></tr>
+    <tr><td>Betrawati arrival</td><td>40 min</td><td>33 to 48 min</td><td>Yes</td></tr>
+    <tr><td>Trishuli Bazar arrival</td><td>51 min (42 to 62)</td><td>48 to 68 min</td><td>No</td></tr>
+    <tr><td>Trishuli Bazar speed</td><td>11.8 m/s</td><td>about 11.7 m/s</td><td>No</td></tr>
+    <tr><td>Chamoli 2021, speed at Rishiganga</td><td>34 m/s</td><td>about 25 m/s</td><td>No</td></tr>
+    <tr><td>Chamoli 2021, speed at Tapovan</td><td>20 m/s</td><td>12 to 16 m/s</td><td>No</td></tr>
+    <tr><td>Chamoli 2021, arrival at Tapovan</td><td>10 min</td><td>about 18 min in another simulation</td><td>No</td></tr>
+    <tr><td>Chamoli 2021, peak flow at Rishiganga</td><td>77,000 m³/s</td><td>8,200 to 14,200 m³/s</td><td>No</td></tr>
+  </tbody>
+</Table>
+
+<p align="center"><img src={ModelCheckPng} alt="Three charts comparing the model with observations. Arrival times down the Trishuli fall inside the observed windows. Speeds at Chamoli are somewhat too high and peak flow there is several times too high." width="100%" /></p>
+
+It holds up along the Trishuli. It does worse on a different disaster, the [2021 Chamoli collapse in India](https://doi.org/10.1126/science.abh4455), which I left untuned as a test. There the model is too fast, and its peak flow is several times too high. So in other valleys the flood may arrive later than shown, and the 30-minute counts may be too high.
+
+## The same collapse elsewhere
+
+I looked for faces like the two that failed: high, at least 40 degrees steep, with more than 1,100 m to fall and glacier ice on them. There are 1,203 of them across the Himalaya, feeding 198 valleys. I ran the Langtang-sized collapse in the 50 valleys with the most people along the river.
+
+<p align="center"><img src={ValleyRankingPng} alt="Map and bar chart ranking Himalayan valleys by residents in the simulated flood zone. The Beas valley ranks first, and Jumla is highest in Nepal." width="100%" /></p>
+
+<Table striped highlightOnHover withBorder withColumnBorders>
+  <thead>
+    <tr><th>Rank</th><th>Valley</th><th>Residents in flood zone (range)</th><th>Reached within 30 min</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>Beas valley, Manali–Kullu, India</td><td>18,740 (13,740 to 22,387)</td><td>8,065</td></tr>
+    <tr><td>2</td><td>Pilang to Uttarkashi, India</td><td>14,721 (10,088 to 17,570)</td><td>5,326</td></tr>
+    <tr><td>3</td><td>Parvati valley, Kasol, India</td><td>10,209 (7,070 to 13,035)</td><td>3,962</td></tr>
+    <tr><td>4</td><td>Bhagirathi, Harsil–Uttarkashi, India</td><td>6,379 (4,583 to 10,537)</td><td>3,085</td></tr>
+    <tr><td>5</td><td>Kedarnath–Rudraprayag, India</td><td>5,747 (4,499 to 6,834)</td><td>3,875</td></tr>
+    <tr><td>6</td><td>Paro, from Jichu Drake, Bhutan</td><td>5,587 (4,056 to 6,740)</td><td>447</td></tr>
+    <tr><td>7</td><td>Paro, east branch, Bhutan</td><td>5,504 (4,750 to 6,080)</td><td>4,629</td></tr>
+    <tr><td>8</td><td>Alaknanda, Badrinath–Joshimath, India</td><td>4,313 (4,038 to 4,769)</td><td>4,040</td></tr>
+    <tr><td>9</td><td>Jumla, Nepal</td><td>4,264 (3,273 to 5,229)</td><td>2,318</td></tr>
+    <tr><td>10</td><td>Lwathi–Khetgaradi, Far West, Nepal</td><td>3,931 (3,085 to 4,723)</td><td>834</td></tr>
+  </tbody>
+</Table>
+
+The highest in Nepal:
+
+<Table striped highlightOnHover withBorder withColumnBorders>
+  <thead>
+    <tr><th>Rank</th><th>Valley</th><th>Residents in flood zone (range)</th><th>Reached within 30 min</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>9</td><td>Jumla, Nepal</td><td>4,264 (3,273 to 5,229)</td><td>2,318</td></tr>
+    <tr><td>10</td><td>Lwathi–Khetgaradi, Far West, Nepal</td><td>3,931 (3,085 to 4,723)</td><td>834</td></tr>
+    <tr><td>12</td><td>Kapada–Kimtadi, Darchula, Nepal</td><td>3,617 (1,973 to 5,419)</td><td>1,453</td></tr>
+    <tr><td>16</td><td>Zhangmu–Kodari–Balephi, China/Nepal</td><td>3,008 (2,583 to 3,368)</td><td>2,293</td></tr>
+    <tr><td>17</td><td>Darbang–Baglung, below Dhaulagiri, Nepal</td><td>2,928 (1,702 to 4,095)</td><td>383</td></tr>
+    <tr><td>19</td><td>Tatopani–Beni–Kusma, Nepal</td><td>2,886 (2,307 to 3,279)</td><td>1,379</td></tr>
+  </tbody>
+</Table>
+
+The same three valleys came out on top in every run. Tenth place is not settled: Lwathi to Khetgaradi was in the top 10 in only 46% of runs.
+
+**Pokhara deserves a separate word.** The Seti valley ranks only 29th here, but do not read that as safe. The model leaves out rivers blocked by landslides, and [a blocked gorge was part of the 2012 Seti flood](https://lib.icimod.org/records/gkvfw-jbm94), which left 72 people dead or missing.
+
+## What the model leaves out
+
+- **Whether a slope will fail.** That depends on rock strength, fractures, permafrost and slow movement of the slope. None of it is in the model.
+- **People who are not on population maps.** Workers, travellers and hydropower crews probably explain much of the gap between the residents counted and the lives lost in 2026.
+- **Other kinds of flood.** Monsoon rain, glacial lake bursts and landslide dams are not included.
+- **Anything past about 75 km.** The model loses the flood too early beyond that. The real one was still measurable at Devghat, roughly 200 km away.
+- **Detail in Tibet.** Population there comes from coarser 1 km maps, so those counts are less certain.
+
+## Sources
+
+- Collapse size and flow: [Li et al., 2026](https://link.springer.com/article/10.1007/s11629-026-1482-y)
+- Collapse location: [Dave Petley, The Landslide Blog](https://eos.org/thelandslideblog/nepal-tibet-2)
+- Arrival times and alerts: [data catalogue for the 2026 hazard cascade](https://www.mdpi.com/2076-3263/16/12/508) and [Himalayan Geographic](https://himalayangeographic.com/2026-himalayan-disaster/)
+- Chamoli 2021: [Shugar et al., 2021](https://doi.org/10.1126/science.abh4455) and [the other simulation](https://www.sciencedirect.com/science/article/pii/S1674775525000344)
+- Data: Copernicus DEM, Randolph Glacier Inventory 6.2, High Resolution Settlement Layer (Meta and CIESIN), WorldPop 2020 for China, GeoNames and Natural Earth
+
+*Original conversation: [claude.ai/share/59c3a4ca-28f2-4efd-8f72-b5376b9f7647](https://claude.ai/share/59c3a4ca-28f2-4efd-8f72-b5376b9f7647)*
