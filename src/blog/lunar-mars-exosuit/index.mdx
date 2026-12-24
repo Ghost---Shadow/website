@@ -88,20 +88,20 @@ I also asked what happens if a strap tears. In an early version one loose end ca
 
 <p align="center"><img src={MovesGif} alt="Animation of the mannequin walking, climbing stairs, squatting, picking a dropped wallet off the floor, reaching up, sitting, lying down and looking around in a hard hat" width="720" style={{ maxWidth: '100%' }} loading="lazy" /></p>
 
-*Everyday moves, including the dropped wallet test. To reach the floor you have to loosen the suit and open the belt first. The "no hard part hits another" label is only true with the legs parallel: see below.*
+*Everyday moves, including the dropped wallet test. To reach the floor you have to loosen the suit and open the belt first. Walking gets a fail, explained below.*
 
 Then I ran it through a full day as an excavator operator on Mars and checked every stage against the model, like an integration test.
 
 <p align="center"><img src={DayGif} alt="Animation of a miner's day on Mars in the suit, from dressing at 06:30 to bed at 21:30, with pass and fail labels on each stage" width="720" style={{ maxWidth: '100%' }} loading="lazy" /></p>
 
-*A miner's day on Mars: 30 checks passed, 4 failed, and 9 could not be tested this way. A later review found more problems, listed below.*
+*A miner's day on Mars: 30 checks passed, 6 failed, and 9 could not be tested this way.*
 
 The most useful result was not a pass or a fail. An operator sits most of the day with the suit loose, so it gave full load for only 2.75 hours. The better fix may be working from the hab: drive the excavator remotely, standing at a console, with the suit tight all shift.
 
 ## What is still wrong with it
 
 - **It may not help bones at all.** Bone responds to changing loads. [Steady pressure does not build new bone](https://pmc.ncbi.nlm.nih.gov/articles/PMC3743123), and [a mouse study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6524670) found that a steady squeeze blunted the response to exercise. This is the biggest open question, and the suit does not replace a workout.
-- **You could trip over it.** People walk with their feet closer together than my mannequin does. At a normal step width the inner leg frames would hit each other. The checks missed it because the model's legs only swing forward and back.
+- **You could trip over it.** People walk with their feet closer together than my mannequin does. At a normal step width the inner leg frames would hit each other. My first checks missed it because the model's legs only swing forward and back.
 - **The belt doesn't fit.** The pads are flat walls with about a centimetre of air behind them, so the belt would slide, tip and press in a few spots. Even with a perfect fit it presses harder than the 10 kPa I was aiming for.
 - **It could burn.** The padding is ordinary foam and the cap and straps are nylon. Crews on the Moon and Mars are [expected to breathe oxygen-rich air](https://nasa.gov/centers-and-facilities/nesc/tb-26-04-webbings-for-use-in-elevated-oxygen-environments), where standard nylon webbing fails the fire tests.
 - **It comes in one size.** The leg frames only line up with the knees of someone about 178 cm tall.
