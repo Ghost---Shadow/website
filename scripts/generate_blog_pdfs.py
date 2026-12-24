@@ -1,10 +1,20 @@
 #!/usr/bin/env python3
 """
-Generate PDF files for all blog articles from localhost:3000
+Generate PDF files for all blog articles, plus a zip of them and an index page.
 Automatically retries failed generations with longer timeout
+
+Default: read the dev server on localhost:3000 and write only the missing PDFs to public/pdfs.
+--build build: serve that production build itself and write to build/pdfs.
+--all: regenerate every PDF, not only the missing ones. If one fails, its old copy stays.
+The production deploy runs it with both options.
 """
 
+import argparse
+import functools
+import html
+import http.server
 import os
+import threading
 import time
 import zipfile
 import re
@@ -27,6 +37,32 @@ RETRY_TIMEOUT = 120000   # 120 seconds for retry
 INITIAL_WAIT = 3         # seconds
 RETRY_WAIT = 5           # seconds
 
+# Third-party widgets that never go quiet and have no place in a PDF
+BLOCKED_HOSTS = re.compile(r'^https?://([^/]+\.)?(disqus|disquscdn)\.com/')
+
+# WebGL views print as black boxes, so keep their last frame and swap in a still before printing
+KEEP_WEBGL_FRAMES = '''(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    HTMLCanvasElement.prototype.getContext = function (type, options) {
+        if (!/webgl/.test(type)) return original.call(this, type, options);
+        const context = original.call(this, type, { ...options, preserveDrawingBuffer: true });
+        if (context) this.dataset.webgl = 'true';
+        return context;
+    };
+})()'''
+WEBGL_TO_STILLS = '''async () => {
+    const canvases = [...document.querySelectorAll('canvas[data-webgl]')].filter((c) => c.width && c.height);
+    await Promise.all(canvases.map((canvas) => new Promise((resolve) => {
+        const { position, left, top, height } = getComputedStyle(canvas);
+        const still = new Image();
+        still.onload = still.onerror = resolve;
+        still.src = canvas.toDataURL('image/png');
+        Object.assign(still.style, { position, left, top, height, width: '100%', objectFit: 'cover', display: 'block' });
+        canvas.replaceWith(still);
+    })));
+    return canvases.length;
+}'''
+
 def parse_blog_registry():
     """Parse the blog-registry.js file to extract slugs and titles"""
     try:
@@ -34,15 +70,19 @@ def parse_blog_registry():
             content = f.read()
 
         # Extract blog entries using regex
-        # Pattern matches: slug: 'value', title: 'value'
-        pattern = r"\{\s*slug:\s*['\"]([^'\"]+)['\"]\s*,\s*title:\s*['\"]([^'\"]+)['\"]\s*,"
+        # Pattern matches: slug: 'value', title: 'value' (a title may hold \\' or ")
+        pattern = r"\{\s*slug:\s*'([^']+)'\s*,\s*title:\s*'((?:[^'\\]|\\.)*)'\s*,"
 
         matches = re.findall(pattern, content)
 
         if not matches:
             raise ValueError("No blog entries found in registry")
 
-        blogs = [{'slug': slug, 'title': title} for slug, title in matches]
+        entries = len(re.findall(r"^\s*slug:", content, flags=re.M))
+        if len(matches) != entries:
+            raise ValueError(f"Read {len(matches)} of {entries} registry entries")
+
+        blogs = [{'slug': slug, 'title': re.sub(r'\\(.)', r'\1', title)} for slug, title in matches]
 
         print(f"✓ Loaded {len(blogs)} blogs from registry")
         return blogs
@@ -303,7 +343,7 @@ def generate_index_html(successful_blogs, zip_size=None):
         size = get_pdf_size(slug)
         html_content += f'''                <li class="pdf-item">
                     <a href="{slug}.pdf" target="_blank">
-                        <span class="pdf-title">{title}</span>
+                        <span class="pdf-title">{html.escape(title, quote=False)}</span>
                         <div class="pdf-info">
                             <span class="pdf-size">{size}</span>
                             <span class="download-icon">⬇</span>
@@ -383,6 +423,13 @@ def generate_pdf(page, slug, timeout=INITIAL_TIMEOUT, wait_time=INITIAL_WAIT, re
         else:
             time.sleep(3)
 
+        # Replace WebGL views, in the post and in its embeds, with stills
+        for frame in page.frames:
+            if frame.url.startswith(BASE_URL):
+                stills = frame.evaluate(WEBGL_TO_STILLS)
+                if stills:
+                    print(f"  ✓ Replaced {stills} WebGL view(s) with stills")
+
         # Generate PDF
         print(f"  Generating PDF: {output_path}")
         page.pdf(
@@ -405,8 +452,38 @@ def generate_pdf(page, slug, timeout=INITIAL_TIMEOUT, wait_time=INITIAL_WAIT, re
         print(f"✗ Error: {error_msg}")
         return False
 
+class SpaHandler(http.server.SimpleHTTPRequestHandler):
+    """Serve a build the way Firebase Hosting does: unknown paths get index.html"""
+
+    def send_head(self):
+        if not os.path.isfile(self.translate_path(self.path)):
+            self.path = '/index.html'
+        return super().send_head()
+
+    def log_message(self, *args):
+        pass
+
+def serve_build(build_dir):
+    """Serve build_dir on a free port in the background and return its address"""
+    if not os.path.isfile(os.path.join(build_dir, 'index.html')):
+        raise FileNotFoundError(f"No index.html in {build_dir}: run the build first")
+    server = http.server.ThreadingHTTPServer(
+        ('127.0.0.1', 0), functools.partial(SpaHandler, directory=build_dir))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    return f"http://localhost:{server.server_port}"
+
 def main():
     """Main function to generate all PDFs with automatic retry"""
+    global BASE_URL, OUTPUT_DIR
+    parser = argparse.ArgumentParser(description='Generate blog PDFs, their zip and index page')
+    parser.add_argument('--build', metavar='DIR', help='serve this production build and write to DIR/pdfs')
+    parser.add_argument('--all', action='store_true', help='regenerate every PDF, not only missing ones')
+    args = parser.parse_args()
+    if args.build:
+        build_dir = os.path.abspath(args.build)
+        BASE_URL = f"{serve_build(build_dir)}/blog/"
+        OUTPUT_DIR = os.path.join(build_dir, 'pdfs')
+
     print("=" * 60)
     print("Blog PDF Generator")
     print("=" * 60)
@@ -419,8 +496,10 @@ def main():
     with sync_playwright() as p:
         # Launch browser in headless mode
         print("\nLaunching browser...")
-        browser = p.chromium.launch(headless=True)
-        page = browser.new_page()
+        browser = p.chromium.launch(headless=True, args=['--enable-unsafe-swiftshader'])
+        page = browser.new_page(viewport={'width': 754, 'height': 1000})  # A4 width less the margins
+        page.add_init_script(KEEP_WEBGL_FRAMES)
+        page.route(BLOCKED_HOSTS, lambda route: route.abort())
 
         # First pass: Generate PDFs for all blog posts
         successful = []
@@ -435,7 +514,7 @@ def main():
             print(f"\n[{i}/{len(blogs)}] Processing: {slug}")
 
             # Skip if PDF already exists
-            if os.path.exists(pdf_path):
+            if os.path.exists(pdf_path) and not args.all:
                 print(f"✓ Skipping (already exists): {slug}.pdf ({get_pdf_size(slug)})")
                 successful.append(blog)
                 continue
@@ -462,6 +541,11 @@ def main():
 
             failed = retry_failed
 
+        # A post that failed but has an older PDF keeps it in the zip and index
+        stale = [b for b in failed if os.path.exists(os.path.join(OUTPUT_DIR, f"{b['slug']}.pdf"))]
+        done = {b['slug'] for b in successful + stale}
+        successful = [b for b in blogs if b['slug'] in done]
+
         browser.close()
 
     # Generate zip archive and index.html
@@ -477,13 +561,13 @@ def main():
     print("FINAL SUMMARY")
     print("=" * 60)
     print(f"Total blog posts: {len(blogs)}")
-    print(f"Successfully generated: {len(successful)}")
+    print(f"In the zip and index: {len(successful)}")
     print(f"Failed: {len(failed)}")
 
     if failed:
         print(f"\nFailed blog posts:")
         for blog in failed:
-            print(f"  - {blog['slug']}")
+            print(f"  - {blog['slug']}{' (older PDF kept)' if blog in stale else ' (no PDF)'}")
 
     print(f"\nPDFs saved to: {OUTPUT_DIR}")
     if successful:

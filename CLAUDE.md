@@ -22,15 +22,18 @@ node scripts/refreshBlogRegistry.js   # rewrites src/components/BlogShell/blog-r
 node scripts/generateRssFeed.js       # rewrites public/rss.xml and public/sitemap.xml from the registry
 ```
 
-Then regenerate PDFs (requires the dev server running on localhost:3000 and Python + Playwright):
+PDFs need no manual step: every push to `main` regenerates all of them, `all-blog-pdfs.zip` and the PDF index from the production build, then deploys them (see Deploy). They go into `build/pdfs` in CI and are not committed back. The copies in `public/pdfs/` are only the fallback for when that step fails, so there is no need to update them with each post.
+
+To preview the PDFs locally (needs Python + Playwright):
 
 ```bash
 pip install playwright
 python -m playwright install chromium
-python scripts/generate_blog_pdfs.py
+bun run build
+python scripts/generate_blog_pdfs.py --build build --all   # what CI runs: writes build/pdfs
 ```
 
-`generate_blog_pdfs.py` skips any slug that already has a PDF in `public/pdfs/`, so it's safe/cheap to rerun — it only generates what's missing, then rebuilds `all-blog-pdfs.zip` and `public/pdfs/index.html`.
+Without options the script reads the dev server on localhost:3000 and adds only the missing PDFs to `public/pdfs/`. It blocks Disqus and swaps WebGL views for stills, because they print as black boxes.
 
 Note: on Windows, `python scripts/generate_blog_pdfs.py` can crash with `UnicodeEncodeError` on the ✓/✗ characters the script prints, because the console defaults to cp1252. Run with `PYTHONIOENCODING=utf-8` prefixed.
 
@@ -43,4 +46,4 @@ Note: on Windows, `python scripts/generate_blog_pdfs.py` can crash with `Unicode
 
 ## Deploy
 
-Pushing to `main` triggers the "Deploy to Firebase Hosting on merge" GitHub Action, which builds and deploys to `ad-absurdum.me` automatically — no manual deploy step needed. It's a client-rendered SPA, so `curl`ing a route just returns the shell HTML; verify a specific post is live by loading it in a real/headless browser and checking rendered text, not by grepping the raw HTTP response.
+Pushing to `main` triggers the "Deploy to Firebase Hosting on merge" GitHub Action, which builds the site, regenerates the PDFs and zip, and deploys to `ad-absurdum.me` automatically — no manual deploy step needed. If PDF generation fails, the site still goes live with the older PDFs and the run is marked failed. It's a client-rendered SPA, so `curl`ing a route just returns the shell HTML; verify a specific post is live by loading it in a real/headless browser and checking rendered text, not by grepping the raw HTTP response.

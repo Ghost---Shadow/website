@@ -6,6 +6,10 @@ name: Deploy to Firebase Hosting on merge
   push:
     branches:
       - main
+# A newer push replaces a deploy still running, so an older one can't finish last
+concurrency:
+  group: deploy-production
+  cancel-in-progress: true
 jobs:
   build_and_deploy:
     runs-on: ubuntu-latest
@@ -15,9 +19,27 @@ jobs:
         with:
           bun-version: latest
       - run: bun install && bun run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Rebuild every PDF, the zip and their index page from this build. If this fails, the site
+      # still deploys with the copies committed in public/pdfs, and the last step marks the run failed.
+      - name: Generate blog PDFs and zip
+        id: pdfs
+        continue-on-error: true
+        timeout-minutes: 20
+        run: |
+          pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium
+          python scripts/generate_blog_pdfs.py --build build --all
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:
           repoToken: '${{ secrets.GITHUB_TOKEN }}'
           firebaseServiceAccount: '${{ secrets.FIREBASE_SERVICE_ACCOUNT_WEBSITE_A9698 }}'
           channelId: live
           projectId: website-a9698
+      - name: Report a PDF failure
+        if: steps.pdfs.outcome == 'failure'
+        run: |
+          echo "::error::The site is live, but some PDFs were not regenerated. See the 'Generate blog PDFs and zip' step."
+          exit 1
