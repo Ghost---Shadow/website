@@ -62,7 +62,7 @@ button:focus-visible,.chk:focus-within{outline:2px solid var(--accent);outline-o
   document.querySelectorAll('[data-v]').forEach((b) => b.addEventListener('click', () => go(b.dataset.v, 800)));
   document.querySelectorAll('[data-l]').forEach((b) => b.addEventListener('change', () => { layers[b.dataset.l].visible = b.checked; }));
   let touched = false; ctl.addEventListener('start', () => { move = null; touched = true; });
-  const v = '?v=1';
+  const v = '?v=2';
   Promise.all([fetch('suit.json' + v).then((r) => { if (!r.ok) throw 0; return r.json(); }), fetch('suit.bin' + v).then((r) => { if (!r.ok) throw 0; return r.arrayBuffer(); })]).then(([m, b]) => {
     m.parts.forEach((p) => {
       const g = new THREE.BufferGeometry(), s = m.scale, q = new Uint16Array(b, p.pos, p.verts * 3), f = new Float32Array(p.verts * 3);

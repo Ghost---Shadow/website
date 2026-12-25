@@ -14,14 +14,14 @@ On the Moon you weigh a sixth of what you weigh on Earth, and your skeleton noti
 **This is a concept. Nothing has been built or worn, and every number here is a computer estimate. Please don't build one and put it on.** It has strong springs that pull on your spine.
 
 <iframe
-  src="/blog/lunar-mars-exosuit/model.html?v=1"
+  src="/blog/lunar-mars-exosuit/model.html?v=2"
   width="100%"
   height="720"
   style={{ border: '1px solid #cfd6d2', borderRadius: 12, marginTop: '1rem' }}
   title="Interactive 3D model of the gravity suit on a googly-eyed mannequin"
 ></iframe>
 
-*Drag to turn it, click it once and scroll to zoom, and untick the suit or the clothes to see what is underneath. [Open the model on its own page](/blog/lunar-mars-exosuit/model.html?v=1) for more room.*
+*Drag to turn it, click it once and scroll to zoom, and untick the suit or the clothes to see what is underneath. [Open the model on its own page](/blog/lunar-mars-exosuit/model.html?v=2) for more room.*
 
 ## How it works
 
@@ -31,13 +31,13 @@ Most exoskeletons carry load for you. This one does the opposite. Lines run from
 - **The lines run close to the middle of each joint,** so they press on the bones without trying to bend your knees or hips.
 - **The head gets a cap and the arms get cuffs,** on small springs with no motors at all.
 
-The whole suit comes to about 10.6 kg, which weighs as much on Mars as 4 kg does here.
+The whole suit comes to about 11.6 kg, which weighs as much on Mars as 4.4 kg does here.
 
 The idea of loading the body with a garment is not new. MIT's [Gravity Loading Countermeasure Skinsuit](https://dspace.mit.edu/handle/1721.1/155615) does it with elastic fabric.
 
 ## Getting in and out
 
-<p align="center"><img src={PutOnGif} alt="Animation of a googly-eyed mannequin stepping into the pants and boots, closing the leg bands and belt, adding the shirt, cap and cuffs, and pressing the button to wind up" width="720" style={{ maxWidth: '100%' }} loading="lazy" /></p>
+<p align="center"><img src={PutOnGif} alt="Animation of a googly-eyed mannequin stepping into the pants and boots, closing the leg bands and belt, adding the shirt, cap and cuffs, and holding the button in to wind up" width="720" style={{ maxWidth: '100%' }} loading="lazy" /></p>
 
 *Putting it on. The red spacesuit is just there for moral support.*
 
@@ -45,7 +45,7 @@ The idea of loading the body with a garment is not new. MIT's [Gravity Loading C
 
 *Taking it off, first normally and then the emergency way.*
 
-One button on the belt loosens every motorised line in about 1 to 3 seconds. It is mechanical, so it is meant to work with a dead battery. Press it again once you are standing and the motors wind the lines back up. Pulling the handle below it also opens the belt, for getting out fast or for CPR.
+One button on the belt loosens every motorised line in about 1 to 3 seconds. It is mechanical, so it is meant to work with a dead battery. Hold it in for two seconds once you are standing and the motors wind the lines back up. The hold is there so that a bump can't start it. Pulling the handle below it also opens the belt, for getting out fast or for CPR.
 
 ## The toilet problem
 
@@ -67,20 +67,25 @@ Getting that right took several tries, and the spine was the hard part:
 2. Then it turned out the lines pull slightly in front of the spine, so your back muscles fight them and add to the squeeze. The real load was far higher than I had written down.
 3. Then I noticed I was judging the middle of the back by lower-back bones. In [one small study](https://pmc.ncbi.nlm.nih.gov/articles/PMC8996654), mid-back bones averaged only about 80% as strong.
 
-Each time the pull came down. This is where it ended up, for an 80 kg person on the Moon:
+4. Then I had left out the wearer. Your own upper body presses on those bones too, about 100 N of it on Mars, and that alone used up the margin.
+
+Each time the pull came down. This is where it ended up, for an 80 kg person:
 
 <Table striped highlightOnHover withBorder withColumnBorders>
   <thead>
     <tr><th>Squeeze on the mid-back</th><th>Force</th></tr>
   </thead>
   <tbody>
-    <tr><td>Normal use</td><td style={{ whiteSpace: 'nowrap' }}>about 330 N</td></tr>
-    <tr><td>Most it can reach before the metal link snaps</td><td style={{ whiteSpace: 'nowrap' }}>about 440 N</td></tr>
+    <tr><td>Normal use</td><td style={{ whiteSpace: 'nowrap' }}>about 235 N</td></tr>
+    <tr><td>Most it can reach before the strongest link allowed snaps</td><td style={{ whiteSpace: 'nowrap' }}>about 350 N</td></tr>
+    <tr><td>The same, plus your own weight standing on Mars</td><td style={{ whiteSpace: 'nowrap' }}>about 450 N</td></tr>
     <tr><td>Weakest mid-back bone, estimated</td><td style={{ whiteSpace: 'nowrap' }}>about 475 N</td></tr>
   </tbody>
 </Table>
 
-So the link snaps before the bone does, but only on paper. Your own upper body adds roughly 45 N on the Moon and 100 N on Mars, and that uses up the margin just by standing. For the very weakest spines, **the link does not do what I asked for**. Most healthy adults are far stronger than that, but nobody should wear something like this without a bone scan. The caution also has a price: averaged along the spine, the suit gives back only about 70% of the missing load on the Moon, and about 94% on Mars.
+On paper the link now goes first, even for the weakest spine. The margin is only about 5%, the 475 N is an estimate, and lifting something or falling goes past it. So nobody should wear something like this without a bone scan and a doctor's say-so.
+
+The caution has a price. **Averaged along the spine, the suit gives back only about half of the missing load on the Moon, and about two thirds on Mars.** The lower back gets even less. "Match Earth's gravity" and "never stronger than the weakest bone" turned out to be two different suits, and I picked the second.
 
 I also asked what happens if a strap tears. In an early version one loose end carried 3.75 J, and the head strap could whip past your face at 18 m/s. With brakes, sleeves and backing tapes, no loose end should now carry more than half a joule or reach your eyes, face, throat or groin. A torn one behind the thigh would still slap you.
 
@@ -88,28 +93,41 @@ I also asked what happens if a strap tears. In an early version one loose end ca
 
 <p align="center"><img src={MovesGif} alt="Animation of the mannequin walking, climbing stairs, squatting, picking a dropped wallet off the floor, reaching up, sitting, lying down and looking around in a hard hat" width="720" style={{ maxWidth: '100%' }} loading="lazy" /></p>
 
-*Everyday moves, including the dropped wallet test. To reach the floor you have to loosen the suit and open the belt first. Walking gets a fail, explained below.*
+*Everyday moves, including the dropped wallet test. To reach the floor you have to loosen the suit and open the belt first.*
 
 Then I ran it through a full day as an excavator operator on Mars and checked every stage against the model, like an integration test.
 
+The first version of that day sat him in the cab. That was a mistake. The winders stand about 11 cm in front of the belly, and in a crash a belted-in body folds right onto them. Sitting also means loosening the suit, so he got full pull for only 2.75 hours. Now he digs by remote, standing at a console in the hab, and gets about 6.65 hours. The rule is simple: never wear it belted into a vehicle.
+
 <p align="center"><img src={DayGif} alt="Animation of a miner's day on Mars in the suit, from dressing at 06:30 to bed at 21:30, with pass and fail labels on each stage" width="720" style={{ maxWidth: '100%' }} loading="lazy" /></p>
 
-*A miner's day on Mars: 30 checks passed, 6 failed, and 9 could not be tested this way.*
+*A miner's day on Mars: 29 checks passed, 4 failed, and 9 could not be tested this way.*
 
-The most useful result was not a pass or a fail. An operator sits most of the day with the suit loose, so it gave full load for only 2.75 hours. The better fix may be working from the hab: drive the excavator remotely, standing at a console, with the suit tight all shift.
+## What the reviews caught
+
+I had fresh copies of Claude check the finished design twice, with one job: find ways it could hurt someone. No human engineer has looked at it yet. Both rounds were humbling:
+
+- **The leg frames would have tripped you.** People walk with their feet closer together than my mannequin did, and at a normal step the frames overlapped by 2 cm. The inner side is now a thin strip, with about 17 mm to spare.
+- **The belt touched almost nothing.** Its flat pads met the hips over about 42 cm². They now follow the body over about 740 cm².
+- **Kneeling put your weight on a hard band.** There is a proper knee pad now.
+- **The boots were socks on a metal strap.** They now have tread, a closed heel and a toe cap.
+- **The instructions left out that titanium chips can catch fire.** They don't any more.
 
 ## What is still wrong with it
 
 - **It may not help bones at all.** Bone responds to changing loads. [Steady pressure does not build new bone](https://pmc.ncbi.nlm.nih.gov/articles/PMC3743123), and [a mouse study](https://pmc.ncbi.nlm.nih.gov/articles/PMC6524670) found that a steady squeeze blunted the response to exercise. This is the biggest open question, and the suit does not replace a workout.
-- **You could trip over it.** People walk with their feet closer together than my mannequin does. At a normal step width the inner leg frames would hit each other. My first checks missed it because the model's legs only swing forward and back.
-- **The belt doesn't fit.** The pads are flat walls with about a centimetre of air behind them, so the belt would slide, tip and press in a few spots. Even with a perfect fit it presses harder than the 10 kPa I was aiming for.
-- **It could burn.** The padding is ordinary foam and the cap and straps are nylon. Crews on the Moon and Mars are [expected to breathe oxygen-rich air](https://nasa.gov/centers-and-facilities/nesc/tb-26-04-webbings-for-use-in-elevated-oxygen-environments), where standard nylon webbing fails the fire tests.
-- **It comes in one size.** The leg frames only line up with the knees of someone about 178 cm tall.
-- **The battery is not specified properly.** It needs a certified pack with its own charger, and the winders on the belly need padded covers.
-- **Some moves still fall short.** You can't fully kneel, and the chest is not wide open for CPR until the shirt is.
-- **The button's logic is only written down.** There is no circuit or software yet.
+- **It does only part of the job.** Half the missing spine load on the Moon is a long way from Earth gravity.
+- **It could still hurt your belly.** The winders have soft tops now, but those are meant for a stumble, not a hard fall.
+- **The belt is on the edge.** It averages 9.5 kPa on the Moon, just under my limit of 10, and only if the cloth grips well. If it slips more, it goes over.
+- **It could burn.** Crews on the Moon and Mars are [expected to breathe oxygen-rich air](https://www.nasa.gov/centers-and-facilities/nesc/tb-26-04-webbings-for-use-in-elevated-oxygen-environments/), where ordinary nylon webbing fails NASA's fire tests. I swapped it for a Kevlar and PBI webbing that passed, but only as a plain sample. I found no such test for the padding foam, and none of it has been burn-tested as built.
+- **Your feet can still get caught.** The boot lets go if your leg twists, but not if it tips sideways. Crossing your legs mid-stride can still knock the frames together.
+- **Sizing is rough.** The leg frames come in three lengths, for people of about 1.65 to 1.90 m. The rest has to be cut to the wearer.
+- **Some moves fall short.** You can't fully kneel, and the chest is not wide open for CPR until the shirt is.
+- **Parts of it are only written down.** There is no circuit or software for the button, and no battery has been picked. It needs a certified pack with its own charger.
 
 If I took it further, the next step would be a mannequin, an engineer who does this for a living, and a lot of deliberately snapped straps.
+
+**License.** The 3D model, GIFs and text of this post are dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). That lets you copy it, not trust it: it is still an untested concept, so please don't build one and put it on. The 3D viewer runs on [three.js](https://threejs.org), which keeps its own [MIT license](/blog/lunar-mars-exosuit/three-LICENSE.txt).
 
 *Full design, with the build notes and every check: [Gravity loading exoskeleton on Claude](https://claude.ai/artifact/NJZYySgzW5ceqAeB4LNd73)*
 
